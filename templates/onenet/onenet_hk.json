@@ -193,12 +193,12 @@
           {
             "name": "start_time",
             "type": "integer",
-            "description": "起始毫秒時間戳（選填，預設 7 天前）"
+            "description": "起始毫秒時間戳，預設 7 天前"
           },
           {
             "name": "end_time",
             "type": "integer",
-            "description": "結束毫秒時間戳（選填，預設當前）"
+            "description": "結束毫秒時間戳，預設當前"
           },
           {
             "name": "limit",
