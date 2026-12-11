@@ -31,7 +31,7 @@
       "required": true,
       "hint": {
         "text": "",
-        "image_url": "https://github.com/turnede4wd/turnedeclaw-firmware/blob/main/templates/onenet_productid.png",
+        "image_url": "onenet_productid.png",
         "image_alt": "產品 ID 位置提示"
       }
     },
@@ -43,7 +43,7 @@
       "required": true,
       "hint": {
         "text": "",
-        "image_url": "https://github.com/turnede4wd/turnedeclaw-firmware/blob/main/templates/onenet_devicename.png",
+        "image_url": "onenet_devicename.png",
         "image_alt": "設備名稱位置提示"
       }
     },
@@ -56,7 +56,7 @@
       "secret": true,
       "hint": {
         "text": "",
-        "image_url": "https://github.com/turnede4wd/turnedeclaw-firmware/blob/main/templates/onenet_accesskey.png",
+        "image_url": "onenet_accesskey.png",
         "image_alt": "產品級 AccessKey 位置提示"
       }
     }
