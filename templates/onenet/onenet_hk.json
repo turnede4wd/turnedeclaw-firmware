@@ -1,7 +1,7 @@
 {
   "id": "onenet_hk",
   "name": "OneNET（香港）",
-  "description": "中國移動 OneNET 香港節點物模型 API 模板。支援查詢功能點詳情、最新屬性數據、設定設備屬性與近 7 天歷史記錄；由裝置端／AI 依規則自動計算 Token。",
+  "description": "中國移動 OneNET 香港節點",
   "endpoint": {
     "base_url": "https://www.onenet.hk.chinamobile.com:2616",
     "user_editable": false,
