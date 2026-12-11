@@ -9,6 +9,20 @@
       "template_url": "https://raw.githubusercontent.com/turnede4wd/turnedeclaw-firmware/refs/heads/main/templates/onenet/onenet_hk.json"
     },
     {
+      "id": "blynk",
+      "name": "Blynk",
+      "description": "低程式碼的物聯網平台",
+      "category": "IoT 雲平台",
+      "template_url": "https://raw.githubusercontent.com/turnede4wd/turnedeclaw-firmware/refs/heads/main/templates/blynk/blynk.json"
+    },
+    {
+      "id": "thingspeak",
+      "name": "ThingSpeak",
+      "description": "由 MathWorks 管理的物聯網平台",
+      "category": "IoT 雲平台",
+      "template_url": "https://raw.githubusercontent.com/turnede4wd/turnedeclaw-firmware/refs/heads/main/templates/thingspeak/thingspeak.json"
+    },
+    {
       "id": "github",
       "name": "Github",
       "description": "基於Git版本控制系統的軟件開發協作平台",
