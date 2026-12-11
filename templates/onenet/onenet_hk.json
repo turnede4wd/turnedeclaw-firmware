@@ -1,7 +1,7 @@
 {
   "id": "onenet_hk",
-  "name": "OneNET（香港）",
-  "description": "中國移動 OneNET 香港節點（支援 HTTP API 查詢與 MQTT 物模型屬性上報）",
+  "name": "OneNET.hk",
+  "description": "中國移動 OneNET 香港節點",
   "endpoints": {
     "http": {
       "base_url": "https://www.onenet.hk.chinamobile.com:2616",
