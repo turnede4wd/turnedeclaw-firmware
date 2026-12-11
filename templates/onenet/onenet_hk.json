@@ -71,8 +71,13 @@
       "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_list_datapoint_specs",
-        "tool_description": "查設備所有屬性功能點詳情。需指定屬性但未知 identifier 時優先呼叫，取得清單後由 AI 自行判斷目標 identifier。",
+        "tool_description": "",
         "params": []
+      },
+      "hint": {
+        "text": "查設備所有屬性功能點詳情。需指定屬性但未知 identifier 時優先呼叫，取得清單後由 AI 自行判斷目標 identifier。",
+        "image_url": "",
+        "image_alt": ""
       },
       "http": {
         "method": "GET",
