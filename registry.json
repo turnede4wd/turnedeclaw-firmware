@@ -7,6 +7,13 @@
       "description": "中國移動物聯網平台（香港節點）",
       "category": "IoT 雲平台",
       "template_url": "https://raw.githubusercontent.com/turnede4wd/turnedeclaw-firmware/refs/heads/main/templates/onenet/onenet_hk.json"
+    },
+    {
+      "id": "github",
+      "name": "Github",
+      "description": "基於Git版本控制系統的軟件開發協作平台",
+      "category": "開發平台",
+      "template_url": "https://raw.githubusercontent.com/turnede4wd/turnedeclaw-firmware/refs/heads/main/templates/github/github.json"
     }
   ]
 }
