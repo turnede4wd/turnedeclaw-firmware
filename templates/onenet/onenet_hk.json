@@ -40,7 +40,7 @@
     "mqtt": {
       "client_id": "{{device_name}}",
       "username": "{{product_id}}",
-      "res_template": "products/{{product_id}}/devices/{{device_name}}",
+      "res_template": "products/{{product_id}}",
       "password_template": "{{auto_token_mqtt}}"
     }
   },
