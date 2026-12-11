@@ -30,8 +30,8 @@
       "placeholder": "輸入產品 ID",
       "required": true,
       "hint": {
-        "text": "OneNET 控制台「產品管理」中的產品 ID，用於組成簽名資源 products/{product_id} 與請求參數。",
-        "image_url": "",
+        "text": "",
+        "image_url": "https://github.com/turnede4wd/turnedeclaw-firmware/blob/main/templates/onenet_productid.png",
         "image_alt": "產品 ID 位置提示"
       }
     },
@@ -42,8 +42,8 @@
       "placeholder": "輸入設備名稱",
       "required": true,
       "hint": {
-        "text": "目標設備的名稱（非設備 ID），需與產品下建立的設備名稱一致。",
-        "image_url": "",
+        "text": "",
+        "image_url": "https://github.com/turnede4wd/turnedeclaw-firmware/blob/main/templates/onenet_devicename.png",
         "image_alt": "設備名稱位置提示"
       }
     },
@@ -55,8 +55,8 @@
       "required": true,
       "secret": true,
       "hint": {
-        "text": "請填寫產品級 AccessKey。系統會自動計算 Token，無需手動算 Token。",
-        "image_url": "",
+        "text": "",
+        "image_url": "https://github.com/turnede4wd/turnedeclaw-firmware/blob/main/templates/onenet_accesskey.png",
         "image_alt": "產品級 AccessKey 位置提示"
       }
     }
