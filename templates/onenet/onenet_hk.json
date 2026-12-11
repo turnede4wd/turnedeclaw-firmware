@@ -1,14 +1,28 @@
 {
   "id": "onenet_hk",
   "name": "OneNET（香港）",
-  "description": "中國移動 OneNET 香港節點",
-  "endpoint": {
-    "base_url": "https://www.onenet.hk.chinamobile.com:2616",
-    "user_editable": false,
-    "hint": {
-      "text": "預設採用 OneNET 香港節點 API 網域與埠號，無需手動輸入。",
-      "image_url": "",
-      "image_alt": "OneNET 香港預設端點"
+  "description": "中國移動 OneNET 香港節點（支援 HTTP API 查詢與 MQTT 物模型屬性上報）",
+  "endpoints": {
+    "http": {
+      "base_url": "https://www.onenet.hk.chinamobile.com:2616",
+      "user_editable": false,
+      "hint": {
+        "text": "預設採用 OneNET 香港節點 HTTP API 網域與埠號，無需手動輸入。",
+        "image_url": "",
+        "image_alt": "OneNET 香港 HTTP 預設端點"
+      }
+    },
+    "mqtt": {
+      "host": "mqtt.onenet.hk.chinamobile.com",
+      "port": 1883,
+      "use_tls": false,
+      "keepalive": 60,
+      "user_editable": false,
+      "hint": {
+        "text": "預設採用 OneNET 香港節點純 MQTT（TCP 1883，非 MQTTS）接入位址，使用產品 ID、設備名稱與產品級 AccessKey 自動連線。",
+        "image_url": "",
+        "image_alt": "OneNET 香港 MQTT 預設端點"
+      }
     }
   },
   "auth_spec": {
@@ -17,10 +31,18 @@
     "compute_by": "esp32_or_ai",
     "version": "2018-10-31",
     "method": "sha256",
-    "res_template": "products/{{product_id}}",
     "ttl_seconds": 3600,
-    "header_name": "Authorization",
-    "header_template": "{{auto_token}}"
+    "http": {
+      "res_template": "products/{{product_id}}",
+      "header_name": "Authorization",
+      "header_template": "{{auto_token_http}}"
+    },
+    "mqtt": {
+      "client_id": "{{device_name}}",
+      "username": "{{product_id}}",
+      "res_template": "products/{{product_id}}/devices/{{device_name}}",
+      "password_template": "{{auto_token_mqtt}}"
+    }
   },
   "common_fields": [
     {
@@ -61,17 +83,18 @@
       }
     }
   ],
-  "ai_workflow_hint": "涉及特定屬性讀寫或查歷史前，先呼叫 onenet_hk_list_datapoint_specs 取得功能點詳情與標識符，再由 AI 判斷對應 identifier；僅傳必要參數以節省 token。",
+  "ai_workflow_hint": "涉及特定屬性讀寫或查歷史前，先呼叫 HTTP 工具 onenet_hk_list_datapoint_specs 取得功能點詳情與標識符，再由 AI 判斷對應 identifier；設置/上報屬性走 MQTT 工具 onenet_hk_set_device_property，僅傳必要參數以節省 token。",
   "features": [
     {
       "id": "list_datapoint_specs",
+      "protocol": "http",
       "name": "系統功能點列表查詢",
-      "description": "查詢設備所有屬性的功能點詳情（標識符、名稱、資料型別、讀寫權限等）。",
+      "description": "【HTTP】查詢設備所有屬性的功能點詳情（標識符、名稱、資料型別、讀寫權限等）。",
       "default_enabled": true,
       "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_list_datapoint_specs",
-        "tool_description": "查設備所有屬性功能點詳情。需指定屬性但未知 identifier 時優先呼叫，取得清單後由 AI 自行判斷目標 identifier。",
+        "tool_description": "[HTTP] 查設備所有屬性功能點詳情。需指定屬性但未知 identifier 時優先呼叫，取得清單後由 AI 自行判斷目標 identifier。",
         "params": []
       },
       "http": {
@@ -82,19 +105,20 @@
           "device_name": "{{device_name}}"
         },
         "headers": {
-          "Authorization": "{{auto_token}}"
+          "Authorization": "{{auto_token_http}}"
         }
       }
     },
     {
       "id": "get_latest_properties",
+      "protocol": "http",
       "name": "設備屬性最新數據查詢",
-      "description": "查詢設備所有屬性的功能點標識與最新上報數值。",
+      "description": "【HTTP】查詢設備所有屬性的功能點標識與最新上報數值。",
       "default_enabled": true,
       "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_get_latest_properties",
-        "tool_description": "查設備全部屬性最新值與標識符。適合快速掌握當前狀態；若需型別/單位詳情則改用 onenet_hk_list_datapoint_specs。",
+        "tool_description": "[HTTP] 查設備全部屬性最新值與標識符。適合快速掌握當前狀態；若需型別/單位詳情則改用 onenet_hk_list_datapoint_specs。",
         "params": []
       },
       "http": {
@@ -105,19 +129,20 @@
           "device_name": "{{device_name}}"
         },
         "headers": {
-          "Authorization": "{{auto_token}}"
+          "Authorization": "{{auto_token_http}}"
         }
       }
     },
     {
       "id": "set_device_property",
-      "name": "設置設備屬性",
-      "description": "向在線設備寫入物模型屬性值；identifier 由 AI 依功能點列表判斷後傳入，無需使用者手動填寫。",
+      "protocol": "mqtt",
+      "name": "設置設備屬性（MQTT 上報）",
+      "description": "【MQTT】透過 OneNET 物模型 MQTT Topic 向平台上報／更新設備屬性值；identifier 由 AI 依功能點列表判斷後傳入，無需使用者手動填寫。",
       "default_enabled": true,
       "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_set_device_property",
-        "tool_description": "寫入設備屬性（需設備在線）。若不確定 identifier，先呼叫 onenet_hk_list_datapoint_specs 判斷再傳入精確 identifier 與 value。",
+        "tool_description": "[MQTT] 透過 MQTT 上報並更新設備物模型屬性值。若不確定 identifier 或資料型別，先呼叫 onenet_hk_list_datapoint_specs 判斷再傳入精確 identifier 與 value。",
         "params": [
           {
             "name": "identifier",
@@ -127,35 +152,38 @@
           {
             "name": "value",
             "type": "string",
-            "description": "屬性值（按功能點型別填入）"
+            "description": "屬性值（按功能點型別填入，如數值、布林或字串）"
           }
         ]
       },
-      "http": {
-        "method": "POST",
-        "path": "/thingmodel/set-device-property",
-        "headers": {
-          "Content-Type": "application/json",
-          "Authorization": "{{auto_token}}"
-        },
-        "body_template": {
-          "product_id": "{{product_id}}",
-          "device_name": "{{device_name}}",
+      "mqtt": {
+        "action": "publish",
+        "qos": 1,
+        "retain": false,
+        "topic": "$sys/{{product_id}}/{{device_name}}/thing/property/post",
+        "reply_topic": "$sys/{{product_id}}/{{device_name}}/thing/property/post/reply",
+        "timeout_ms": 5000,
+        "payload_template": {
+          "id": "{{msg_id}}",
+          "version": "1.0",
           "params": {
-            "{{identifier}}": "{{value}}"
+            "{{identifier}}": {
+              "value": "{{value}}"
+            }
           }
         }
       }
     },
     {
       "id": "query_property_history",
+      "protocol": "http",
       "name": "設備屬性記錄查詢",
-      "description": "查詢設備指定屬性最近 7 天的歷史記錄；identifier 由 AI 依功能點列表判斷後傳入。",
+      "description": "【HTTP】查詢設備指定屬性最近 7 天的歷史記錄；identifier 由 AI 依功能點列表判斷後傳入。",
       "default_enabled": true,
       "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_query_property_history",
-        "tool_description": "查設備單一屬性近 7 天歷史數據。若未知 identifier，先呼叫 onenet_hk_list_datapoint_specs 判斷；起訖時間戳（毫秒）若未指定則預設近 7 天。",
+        "tool_description": "[HTTP] 查設備單一屬性近 7 天歷史數據。若未知 identifier，先呼叫 onenet_hk_list_datapoint_specs 判斷；起訖時間戳（毫秒）若未指定則預設近 7 天。",
         "params": [
           {
             "name": "identifier",
@@ -191,7 +219,7 @@
           "limit": "{{limit}}"
         },
         "headers": {
-          "Authorization": "{{auto_token}}"
+          "Authorization": "{{auto_token_http}}"
         }
       }
     }
