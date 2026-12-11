@@ -1,0 +1,215 @@
+{
+  "id": "onenet_hk",
+  "name": "OneNET（香港）",
+  "description": "中國移動 OneNET 香港節點 HTTP API，採用產品級 AccessKey 自動簽算 Token，支援物模型屬性設定、服務呼叫與指令控制。",
+  "auth_mode": {
+    "type": "onenet_token_auto",
+    "key_level": "product_access_key",
+    "compute_by": "esp32_or_ai",
+    "version": "2018-10-31",
+    "default_method": "sha256",
+    "res_template": "products/{{product_id}}",
+    "ttl_seconds": 3600
+  },
+  "common_fields": [
+    {
+      "key": "api_domain",
+      "label": "API 網域與埠號",
+      "type": "text",
+      "default_value": "https://www.onenet.hk.chinamobile.com:2616",
+      "placeholder": "https://www.onenet.hk.chinamobile.com:2616",
+      "required": true,
+      "hint": {
+        "text": "OneNET 香港 API 根位址（不含尾部斜線），請對照香港 API 文件的 {API Domain} 設定。",
+        "image_url": "",
+        "image_alt": "OneNET 香港 API 網域設定示意"
+      }
+    },
+    {
+      "key": "product_id",
+      "label": "產品 ID (Product ID)",
+      "type": "text",
+      "placeholder": "請輸入產品 ID",
+      "required": true,
+      "hint": {
+        "text": "在 OneNET 控制台「產品管理」中查看該產品的 ID，系統會自動用來組成資源路徑 products/{product_id}。",
+        "image_url": "",
+        "image_alt": "產品 ID 位置示意"
+      }
+    },
+    {
+      "key": "device_name",
+      "label": "設備名稱 (Device Name)",
+      "type": "text",
+      "placeholder": "請輸入目標設備名稱",
+      "required": true,
+      "hint": {
+        "text": "填寫要控制的設備名稱（非設備 ID），需與該產品下建立的設備名稱完全一致。",
+        "image_url": "",
+        "image_alt": "設備名稱位置示意"
+      }
+    },
+    {
+      "key": "product_access_key",
+      "label": "產品級 AccessKey",
+      "type": "password",
+      "placeholder": "請輸入產品級 AccessKey",
+      "required": true,
+      "secret": true,
+      "hint": {
+        "text": "請填寫「產品級 AccessKey」（勿填設備級金鑰）。Token 會由 ESP32 韌體或 AI 自動計算，無需手動產生 Token。",
+        "image_url": "",
+        "image_alt": "產品級 AccessKey 位置示意"
+      }
+    }
+  ],
+  "features": [
+    {
+      "id": "set_property",
+      "name": "設定設備屬性（物模型寫入）",
+      "description": "向 OneNET 設備寫入或更新物模型屬性值（例如開關狀態、目標溫度）。",
+      "default_enabled": true,
+      "fields": [
+        {
+          "key": "default_identifier",
+          "label": "預設屬性識別碼 (Identifier)",
+          "type": "text",
+          "placeholder": "例如：power_switch 或 target_temp",
+          "required": false,
+          "hint": {
+            "text": "填寫物模型中可寫入屬性的「標識符」。若留空，AI 呼叫工具時也需明確指定 identifier。",
+            "image_url": "",
+            "image_alt": "物模型屬性標識符示意"
+          }
+        }
+      ],
+      "ai_tool": {
+        "tool_name": "onenet_hk_set_device_property",
+        "tool_description": "透過 OneNET 香港物模型介面設定指定設備的屬性數值",
+        "params": [
+          {
+            "name": "identifier",
+            "type": "string",
+            "description": "物模型屬性識別碼（若未傳則使用預設屬性識別碼）"
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "要寫入的屬性值（數值、布林或字串）"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/thingmodel/set-device-property",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "{{auto_token}}"
+        },
+        "body_template": {
+          "product_id": "{{product_id}}",
+          "device_name": "{{device_name}}",
+          "params": {
+            "{{identifier}}": "{{value}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "call_service",
+      "name": "呼叫設備服務（物模型控制）",
+      "description": "觸發 OneNET 物模型定義的服務動作並傳入服務參數。",
+      "default_enabled": false,
+      "fields": [
+        {
+          "key": "default_service_id",
+          "label": "預設服務識別碼 (Service ID)",
+          "type": "text",
+          "placeholder": "例如：reboot 或 fan_mode",
+          "required": false,
+          "hint": {
+            "text": "填寫物模型中定義的「服務標識符」。AI 呼叫時可覆蓋或沿用此預設值。",
+            "image_url": "",
+            "image_alt": "物模型服務標識符示意"
+          }
+        }
+      ],
+      "ai_tool": {
+        "tool_name": "onenet_hk_call_service",
+        "tool_description": "呼叫 OneNET 香港設備的物模型服務",
+        "params": [
+          {
+            "name": "service_id",
+            "type": "string",
+            "description": "物模型服務識別碼"
+          },
+          {
+            "name": "params_json",
+            "type": "string",
+            "description": "服務輸入參數的 JSON 字串，例如 {\"mode\":1}"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/thingmodel/call-service",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "{{auto_token}}"
+        },
+        "body_template": {
+          "product_id": "{{product_id}}",
+          "device_name": "{{device_name}}",
+          "identifier": "{{service_id}}",
+          "params": "{{params_json}}"
+        }
+      }
+    },
+    {
+      "id": "send_sync_cmd",
+      "name": "下發同步指令（控制指令）",
+      "description": "向 OneNET 在線設備下發控制指令。",
+      "default_enabled": false,
+      "fields": [
+        {
+          "key": "cmd_timeout",
+          "label": "指令逾時秒數",
+          "type": "number",
+          "default_value": 10,
+          "placeholder": "10",
+          "required": true,
+          "hint": {
+            "text": "等待設備回覆指令的逾時時間（秒），建議設定在 5 至 30 秒之間。",
+            "image_url": "",
+            "image_alt": "指令逾時設定說明"
+          }
+        }
+      ],
+      "ai_tool": {
+        "tool_name": "onenet_hk_send_sync_cmd",
+        "tool_description": "向 OneNET 香港設備下發控制指令",
+        "params": [
+          {
+            "name": "cmd_data",
+            "type": "string",
+            "description": "要下發的控制指令內容"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/datapoint/synccmds",
+        "query": {
+          "product_id": "{{product_id}}",
+          "device_name": "{{device_name}}",
+          "timeout": "{{cmd_timeout}}"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "{{auto_token}}"
+        },
+        "body_template": "{{cmd_data}}"
+      }
+    }
+  ]
+}
