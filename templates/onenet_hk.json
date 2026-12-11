@@ -1,101 +1,133 @@
 {
   "id": "onenet_hk",
   "name": "OneNET（香港）",
-  "description": "中國移動 OneNET 香港節點 HTTP API，採用產品級 AccessKey 自動簽算 Token，支援物模型屬性設定、服務呼叫與指令控制。",
-  "auth_mode": {
+  "description": "中國移動 OneNET 香港節點物模型 API 模板。支援查詢功能點詳情、最新屬性數據、設定設備屬性與近 7 天歷史記錄；由裝置端／AI 依規則自動計算 Token。",
+  "endpoint": {
+    "base_url": "https://www.onenet.hk.chinamobile.com:2616",
+    "user_editable": false,
+    "hint": {
+      "text": "預設採用 OneNET 香港節點 API 網域與埠號，無需手動輸入。",
+      "image_url": "",
+      "image_alt": "OneNET 香港預設端點"
+    }
+  },
+  "auth_spec": {
     "type": "onenet_token_auto",
     "key_level": "product_access_key",
     "compute_by": "esp32_or_ai",
     "version": "2018-10-31",
-    "default_method": "sha256",
+    "method": "sha256",
     "res_template": "products/{{product_id}}",
-    "ttl_seconds": 3600
+    "ttl_seconds": 3600,
+    "header_name": "Authorization",
+    "header_template": "{{auto_token}}"
   },
   "common_fields": [
-    {
-      "key": "api_domain",
-      "label": "API 網域與埠號",
-      "type": "text",
-      "default_value": "https://www.onenet.hk.chinamobile.com:2616",
-      "placeholder": "https://www.onenet.hk.chinamobile.com:2616",
-      "required": true,
-      "hint": {
-        "text": "OneNET 香港 API 根位址（不含尾部斜線），請對照香港 API 文件的 {API Domain} 設定。",
-        "image_url": "",
-        "image_alt": "OneNET 香港 API 網域設定示意"
-      }
-    },
     {
       "key": "product_id",
       "label": "產品 ID (Product ID)",
       "type": "text",
-      "placeholder": "請輸入產品 ID",
+      "placeholder": "輸入產品 ID",
       "required": true,
       "hint": {
-        "text": "在 OneNET 控制台「產品管理」中查看該產品的 ID，系統會自動用來組成資源路徑 products/{product_id}。",
+        "text": "OneNET 控制台「產品管理」中的產品 ID，用於組成簽名資源 products/{product_id} 與請求參數。",
         "image_url": "",
-        "image_alt": "產品 ID 位置示意"
+        "image_alt": "產品 ID 位置提示"
       }
     },
     {
       "key": "device_name",
       "label": "設備名稱 (Device Name)",
       "type": "text",
-      "placeholder": "請輸入目標設備名稱",
+      "placeholder": "輸入設備名稱",
       "required": true,
       "hint": {
-        "text": "填寫要控制的設備名稱（非設備 ID），需與該產品下建立的設備名稱完全一致。",
+        "text": "目標設備的名稱（非設備 ID），需與產品下建立的設備名稱一致。",
         "image_url": "",
-        "image_alt": "設備名稱位置示意"
+        "image_alt": "設備名稱位置提示"
       }
     },
     {
       "key": "product_access_key",
       "label": "產品級 AccessKey",
       "type": "password",
-      "placeholder": "請輸入產品級 AccessKey",
+      "placeholder": "輸入產品級 AccessKey",
       "required": true,
       "secret": true,
       "hint": {
-        "text": "請填寫「產品級 AccessKey」（勿填設備級金鑰）。Token 會由 ESP32 韌體或 AI 自動計算，無需手動產生 Token。",
+        "text": "請填寫產品級 AccessKey。系統會自動計算 Token，無需手動算 Token。",
         "image_url": "",
-        "image_alt": "產品級 AccessKey 位置示意"
+        "image_alt": "產品級 AccessKey 位置提示"
       }
     }
   ],
+  "ai_workflow_hint": "涉及特定屬性讀寫或查歷史前，先呼叫 onenet_hk_list_datapoint_specs 取得功能點詳情與標識符，再由 AI 判斷對應 identifier；僅傳必要參數以節省 token。",
   "features": [
     {
-      "id": "set_property",
-      "name": "設定設備屬性（物模型寫入）",
-      "description": "向 OneNET 設備寫入或更新物模型屬性值（例如開關狀態、目標溫度）。",
+      "id": "list_datapoint_specs",
+      "name": "系統功能點列表查詢",
+      "description": "查詢設備所有屬性的功能點詳情（標識符、名稱、資料型別、讀寫權限等）。",
       "default_enabled": true,
-      "fields": [
-        {
-          "key": "default_identifier",
-          "label": "預設屬性識別碼 (Identifier)",
-          "type": "text",
-          "placeholder": "例如：power_switch 或 target_temp",
-          "required": false,
-          "hint": {
-            "text": "填寫物模型中可寫入屬性的「標識符」。若留空，AI 呼叫工具時也需明確指定 identifier。",
-            "image_url": "",
-            "image_alt": "物模型屬性標識符示意"
-          }
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "onenet_hk_list_datapoint_specs",
+        "tool_description": "查設備所有屬性功能點詳情。需指定屬性但未知 identifier 時優先呼叫，取得清單後由 AI 自行判斷目標 identifier。",
+        "params": []
+      },
+      "http": {
+        "method": "GET",
+        "path": "/thingmodel/query-device-property-detail",
+        "query": {
+          "product_id": "{{product_id}}",
+          "device_name": "{{device_name}}"
+        },
+        "headers": {
+          "Authorization": "{{auto_token}}"
         }
-      ],
+      }
+    },
+    {
+      "id": "get_latest_properties",
+      "name": "設備屬性最新數據查詢",
+      "description": "查詢設備所有屬性的功能點標識與最新上報數值。",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "onenet_hk_get_latest_properties",
+        "tool_description": "查設備全部屬性最新值與標識符。適合快速掌握當前狀態；若需型別/單位詳情則改用 onenet_hk_list_datapoint_specs。",
+        "params": []
+      },
+      "http": {
+        "method": "GET",
+        "path": "/thingmodel/query-device-property",
+        "query": {
+          "product_id": "{{product_id}}",
+          "device_name": "{{device_name}}"
+        },
+        "headers": {
+          "Authorization": "{{auto_token}}"
+        }
+      }
+    },
+    {
+      "id": "set_device_property",
+      "name": "設置設備屬性",
+      "description": "向在線設備寫入物模型屬性值；identifier 由 AI 依功能點列表判斷後傳入，無需使用者手動填寫。",
+      "default_enabled": true,
+      "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_set_device_property",
-        "tool_description": "透過 OneNET 香港物模型介面設定指定設備的屬性數值",
+        "tool_description": "寫入設備屬性（需設備在線）。若不確定 identifier，先呼叫 onenet_hk_list_datapoint_specs 判斷再傳入精確 identifier 與 value。",
         "params": [
           {
             "name": "identifier",
             "type": "string",
-            "description": "物模型屬性識別碼（若未傳則使用預設屬性識別碼）"
+            "description": "功能點標識符"
           },
           {
             "name": "value",
             "type": "string",
-            "description": "要寫入的屬性值（數值、布林或字串）"
+            "description": "屬性值（按功能點型別填入）"
           }
         ]
       },
@@ -116,99 +148,51 @@
       }
     },
     {
-      "id": "call_service",
-      "name": "呼叫設備服務（物模型控制）",
-      "description": "觸發 OneNET 物模型定義的服務動作並傳入服務參數。",
-      "default_enabled": false,
-      "fields": [
-        {
-          "key": "default_service_id",
-          "label": "預設服務識別碼 (Service ID)",
-          "type": "text",
-          "placeholder": "例如：reboot 或 fan_mode",
-          "required": false,
-          "hint": {
-            "text": "填寫物模型中定義的「服務標識符」。AI 呼叫時可覆蓋或沿用此預設值。",
-            "image_url": "",
-            "image_alt": "物模型服務標識符示意"
-          }
-        }
-      ],
+      "id": "query_property_history",
+      "name": "設備屬性記錄查詢",
+      "description": "查詢設備指定屬性最近 7 天的歷史記錄；identifier 由 AI 依功能點列表判斷後傳入。",
+      "default_enabled": true,
+      "fields": [],
       "ai_tool": {
-        "tool_name": "onenet_hk_call_service",
-        "tool_description": "呼叫 OneNET 香港設備的物模型服務",
+        "tool_name": "onenet_hk_query_property_history",
+        "tool_description": "查設備單一屬性近 7 天歷史數據。若未知 identifier，先呼叫 onenet_hk_list_datapoint_specs 判斷；起訖時間戳（毫秒）若未指定則預設近 7 天。",
         "params": [
           {
-            "name": "service_id",
+            "name": "identifier",
             "type": "string",
-            "description": "物模型服務識別碼"
+            "description": "功能點標識符"
           },
           {
-            "name": "params_json",
-            "type": "string",
-            "description": "服務輸入參數的 JSON 字串，例如 {\"mode\":1}"
-          }
-        ]
-      },
-      "http": {
-        "method": "POST",
-        "path": "/thingmodel/call-service",
-        "headers": {
-          "Content-Type": "application/json",
-          "Authorization": "{{auto_token}}"
-        },
-        "body_template": {
-          "product_id": "{{product_id}}",
-          "device_name": "{{device_name}}",
-          "identifier": "{{service_id}}",
-          "params": "{{params_json}}"
-        }
-      }
-    },
-    {
-      "id": "send_sync_cmd",
-      "name": "下發同步指令（控制指令）",
-      "description": "向 OneNET 在線設備下發控制指令。",
-      "default_enabled": false,
-      "fields": [
-        {
-          "key": "cmd_timeout",
-          "label": "指令逾時秒數",
-          "type": "number",
-          "default_value": 10,
-          "placeholder": "10",
-          "required": true,
-          "hint": {
-            "text": "等待設備回覆指令的逾時時間（秒），建議設定在 5 至 30 秒之間。",
-            "image_url": "",
-            "image_alt": "指令逾時設定說明"
-          }
-        }
-      ],
-      "ai_tool": {
-        "tool_name": "onenet_hk_send_sync_cmd",
-        "tool_description": "向 OneNET 香港設備下發控制指令",
-        "params": [
+            "name": "start_time",
+            "type": "integer",
+            "description": "起始毫秒時間戳（選填，預設 7 天前）"
+          },
           {
-            "name": "cmd_data",
-            "type": "string",
-            "description": "要下發的控制指令內容"
+            "name": "end_time",
+            "type": "integer",
+            "description": "結束毫秒時間戳（選填，預設當前）"
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "description": "回傳筆數上限（選填，宜設小以省 token）"
           }
         ]
       },
       "http": {
-        "method": "POST",
-        "path": "/datapoint/synccmds",
+        "method": "GET",
+        "path": "/thingmodel/query-device-property-history",
         "query": {
           "product_id": "{{product_id}}",
           "device_name": "{{device_name}}",
-          "timeout": "{{cmd_timeout}}"
+          "identifier": "{{identifier}}",
+          "start_time": "{{start_time}}",
+          "end_time": "{{end_time}}",
+          "limit": "{{limit}}"
         },
         "headers": {
-          "Content-Type": "application/json",
           "Authorization": "{{auto_token}}"
-        },
-        "body_template": "{{cmd_data}}"
+        }
       }
     }
   ]
