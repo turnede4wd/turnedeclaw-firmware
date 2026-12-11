@@ -3,7 +3,7 @@
   "platforms": [
     {
       "id": "onenet_hk",
-      "name": "OneNET（香港）",
+      "name": "OneNET.hk",
       "description": "中國移動物聯網平台（香港節點）",
       "category": "IoT 雲平台",
       "template_url": "https://raw.githubusercontent.com/turnede4wd/turnedeclaw-firmware/refs/heads/main/templates/onenet/onenet_hk.json"
