@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "platforms": [
+    {
+      "id": "onenet_hk",
+      "name": "OneNET（香港）",
+      "description": "中國移動物聯網平台（香港節點），支援設備屬性寫入與指令控制。",
+      "category": "IoT 雲平台",
+      "template_url": "https://raw.githubusercontent.com/turnede4wd/turnedeclaw-firmware/refs/heads/main/templates/onenet_hk.json"
+    }
+  ]
+}
