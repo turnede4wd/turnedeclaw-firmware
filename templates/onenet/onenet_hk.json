@@ -83,7 +83,7 @@
       }
     }
   ],
-  "ai_workflow_hint": "涉及特定屬性讀寫或查歷史前，先呼叫 HTTP 工具 onenet_hk_list_datapoint_specs 取得功能點詳情與標識符，再由 AI 判斷對應 identifier；設置/上報屬性走 MQTT 工具 onenet_hk_set_device_property（payload 的 id 需為 13 位 Unix 毫秒時間戳字串），僅傳必要參數以節省 token。",
+  "ai_workflow_hint": "涉及特定屬性讀寫或查歷史前，先呼叫 HTTP 工具 onenet_hk_list_datapoint_specs 取得功能點詳情、標識符與資料型別，再由 AI 判斷對應 identifier 與原生型別 value；設置/上報屬性走 MQTT 工具 onenet_hk_set_device_property（payload 的 id 需為 13 位 Unix 毫秒時間戳字串，value 依功能點實際型別輸出，勿一律轉字串），僅傳必要參數以節省 token。",
   "features": [
     {
       "id": "list_datapoint_specs",
@@ -93,7 +93,7 @@
       "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_list_datapoint_specs",
-        "tool_description": "[HTTP] 查設備所有屬性功能點詳情。需指定屬性但未知 identifier 時優先呼叫，取得清單後由 AI 自行判斷目標 identifier。",
+        "tool_description": "[HTTP] 查設備所有屬性功能點詳情。需指定屬性但未知 identifier 或資料型別時優先呼叫，取得清單後由 AI 自行判斷目標 identifier 與實際型別。",
         "params": []
       },
       "http": {
@@ -139,7 +139,7 @@
       "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_set_device_property",
-        "tool_description": "[MQTT] 透過 MQTT 上報並更新設備物模型屬性值。若不確定 identifier 或資料型別，先呼叫 onenet_hk_list_datapoint_specs 判斷再傳入精確 identifier 與 value。",
+        "tool_description": "[MQTT] 透過 MQTT 上報並更新設備物模型屬性值。若不確定 identifier 或資料型別，先呼叫 onenet_hk_list_datapoint_specs 判斷再傳入精確 identifier 與符合型別的 value。",
         "params": [
           {
             "name": "identifier",
@@ -148,8 +148,8 @@
           },
           {
             "name": "value",
-            "type": "string",
-            "description": "屬性值（按功能點型別填入，如數值、布林或字串）"
+            "type": "any",
+            "description": "屬性值（依實際情況與物模型型別靈活判斷：如整數/浮點數、布林值 true/false 或字串，切勿一律轉成字串）"
           }
         ]
       },
