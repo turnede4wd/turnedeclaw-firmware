@@ -83,7 +83,7 @@
       }
     }
   ],
-  "ai_workflow_hint": "涉及特定屬性讀寫或查歷史前，先呼叫 HTTP 工具 onenet_hk_list_datapoint_specs 取得功能點詳情與標識符，再由 AI 判斷對應 identifier；設置/上報屬性走 MQTT 工具 onenet_hk_set_device_property，僅傳必要參數以節省 token。",
+  "ai_workflow_hint": "涉及特定屬性讀寫或查歷史前，先呼叫 HTTP 工具 onenet_hk_list_datapoint_specs 取得功能點詳情與標識符，再由 AI 判斷對應 identifier；設置/上報屬性走 MQTT 工具 onenet_hk_set_device_property（payload 的 id 需為 13 位 Unix 毫秒時間戳字串），僅傳必要參數以節省 token。",
   "features": [
     {
       "id": "list_datapoint_specs",
@@ -160,8 +160,9 @@
         "topic": "$sys/{{product_id}}/{{device_name}}/thing/property/post",
         "reply_topic": "$sys/{{product_id}}/{{device_name}}/thing/property/post/reply",
         "timeout_ms": 5000,
+        "msg_id_format": "unix_ms_string_13",
         "payload_template": {
-          "id": "{{msg_id}}",
+          "id": "{{msg_id_unix_ms_str}}",
           "version": "1.0",
           "params": {
             "{{identifier}}": {
