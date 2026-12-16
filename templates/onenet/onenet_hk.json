@@ -13,7 +13,7 @@
       }
     },
     "mqtt": {
-      "host": "mqtt.onenet.hk.chinamobile.com",
+      "host": "www.onenet.hk.chinamobile.com",
       "port": 1883,
       "use_tls": false,
       "keepalive": 60,
