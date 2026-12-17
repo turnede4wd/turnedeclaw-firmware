@@ -1,1 +1,248 @@
-
+{
+  "id": "thingspeak",
+  "name": "ThingSpeak",
+  "description": "MathWorks ThingSpeak 裝置接入範本（HTTP REST API + MQTT）",
+  "endpoints": {
+    "http": {
+      "base_url": "https://api.thingspeak.com",
+      "user_editable": false,
+      "hint": {
+        "text": "預設採用 ThingSpeak HTTP API 主機 https://api.thingspeak.com。",
+        "image_url": "",
+        "image_alt": "ThingSpeak HTTP 預設端點"
+      }
+    },
+    "mqtt": {
+      "host": "mqtt3.thingspeak.com",
+      "port": 8883,
+      "use_tls": true,
+      "keepalive": 60,
+      "user_editable": true,
+      "hint": {
+        "text": "預設採用 ThingSpeak MQTTS（mqtt3.thingspeak.com，TLS 8883）；若需純 MQTT 可改為埠號 1883 並關閉 TLS。",
+        "image_url": "",
+        "image_alt": "ThingSpeak MQTT 預設端點"
+      }
+    }
+  },
+  "auth_spec": {
+    "type": "thingspeak_api_key_and_mqtt_creds",
+    "key_level": "channel_or_mqtt_device",
+    "compute_by": "user_provided",
+    "http": {
+      "api_key_param": "api_key",
+      "write_api_key_field": "write_api_key"
+    },
+    "mqtt": {
+      "client_id": "{{mqtt_client_id}}",
+      "username": "{{mqtt_username}}",
+      "password_template": "{{mqtt_password}}"
+    }
+  },
+  "common_fields": [
+    {
+      "key": "channel_id",
+      "label": "Channel ID",
+      "type": "text",
+      "placeholder": "輸入 ThingSpeak 頻道 ID（例如 123456）",
+      "required": true,
+      "hint": {
+        "text": "在 ThingSpeak 頻道頁面上方或 Channel Settings 中查看數值型 Channel ID。",
+        "image_url": "thingspeak_channel_id.png",
+        "image_alt": "ThingSpeak Channel ID 位置提示"
+      }
+    },
+    {
+      "key": "api_key",
+      "label": "API Key（Write / Read API Key，私有頻道必填）",
+      "type": "password",
+      "placeholder": "公開頻道可留空；私有頻道請填入對應 API Key",
+      "required": false,
+      "secret": true,
+      "hint": {
+        "text": "在頻道分頁 API Keys 中查看 Write API Key（寫入/批次寫入）或 Read API Key（讀取私有頻道 Feed）。",
+        "image_url": "thingspeak_api_key.png",
+        "image_alt": "ThingSpeak API Key 位置提示"
+      }
+    },
+    {
+      "key": "mqtt_client_id",
+      "label": "MQTT Client ID",
+      "type": "text",
+      "placeholder": "輸入 ThingSpeak MQTT Device Client ID",
+      "required": false,
+      "hint": {
+        "text": "於 ThingSpeak Devices -> MQTT 建立裝置後取得的 Client ID。",
+        "image_url": "",
+        "image_alt": "ThingSpeak MQTT Client ID 說明"
+      }
+    },
+    {
+      "key": "mqtt_username",
+      "label": "MQTT Username",
+      "type": "text",
+      "placeholder": "輸入 ThingSpeak MQTT Device Username",
+      "required": false,
+      "hint": {
+        "text": "於 ThingSpeak Devices -> MQTT 建立裝置後取得的 Username。",
+        "image_url": "",
+        "image_alt": "ThingSpeak MQTT Username 說明"
+      }
+    },
+    {
+      "key": "mqtt_password",
+      "label": "MQTT Password",
+      "type": "password",
+      "placeholder": "輸入 ThingSpeak MQTT Device Password",
+      "required": false,
+      "secret": true,
+      "hint": {
+        "text": "於 ThingSpeak Devices -> MQTT 建立裝置後取得的 Password。",
+        "image_url": "",
+        "image_alt": "ThingSpeak MQTT Password 說明"
+      }
+    }
+  ],
+  "ai_workflow_hint": "查詢特定欄位最新數值前，先呼叫 HTTP 工具 thingspeak_get_channel_feeds 讀取頻道歷史 Feed 以確認／獲取可用的 field_num（1~8）與欄位名稱，再呼叫 thingspeak_get_field_last；批次寫入多筆歷史／排程數據使用 thingspeak_bulk_update；即時更新整個 Channel 欄位走 MQTT 工具 thingspeak_mqtt_publish_channel（topic: channels/{channel_id}/publish）。僅傳入必要參數以節省 token。",
+  "features": [
+    {
+      "id": "bulk_update",
+      "protocol": "http",
+      "name": "批次寫入多筆數據（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "thingspeak_bulk_update",
+        "tool_description": "[HTTP] 透過 POST /channels/{channel_id}/bulk_update.json 一次寫入多筆頻道資料（updates 陣列可含 created_at 或 delta_t 與 field1~field8）。",
+        "params": [
+          {
+            "name": "write_api_key",
+            "type": "string",
+            "required": true,
+            "description": "頻道 Write API Key（若未單獨傳入，端側可 fallback 使用 common_fields.api_key）"
+          },
+          {
+            "name": "updates",
+            "type": "string",
+            "required": true,
+            "description": "多筆更新資料的 JSON 陣列字串，例如 [{\"delta_t\":0,\"field1\":25.5},{\"delta_t\":15,\"field1\":26.0}]"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/channels/{{channel_id}}/bulk_update.json",
+        "query": {},
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body_template": {
+          "write_api_key": "{{write_api_key}}",
+          "updates": "{{updates}}"
+        }
+      }
+    },
+    {
+      "id": "get_channel_feeds",
+      "protocol": "http",
+      "name": "讀取頻道歷史 Feed（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "thingspeak_get_channel_feeds",
+        "tool_description": "[HTTP] 讀取頻道歷史 Feed 與 channel 欄位定義（含 field1~field8 對應資訊），可先呼叫此工具獲取／確認 field_num（1~8）後再查單一欄位最新值。",
+        "params": [
+          {
+            "name": "api_key",
+            "type": "string",
+            "required": false,
+            "description": "Read API Key（私有頻道必填，公開頻道可留空）"
+          },
+          {
+            "name": "results",
+            "type": "integer",
+            "required": false,
+            "description": "回傳筆數上限（選填，宜設小以節省 token）"
+          },
+          {
+            "name": "days",
+            "type": "integer",
+            "required": false,
+            "description": "查詢過去幾天資料（選填，1~3650）"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/channels/{{channel_id}}/feeds.json",
+        "query": {
+          "api_key": "{{api_key}}",
+          "results": "{{results}}",
+          "days": "{{days}}"
+        },
+        "headers": {}
+      }
+    },
+    {
+      "id": "get_field_last",
+      "protocol": "http",
+      "name": "讀取單一欄位最新數值（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "thingspeak_get_field_last",
+        "tool_description": "[HTTP] 讀取指定欄位（field_num: 1~8）的最新一筆數值。建議先透過 thingspeak_get_channel_feeds 獲取／確認對應的 field_num。",
+        "params": [
+          {
+            "name": "field_num",
+            "type": "integer",
+            "required": true,
+            "enum": [1, 2, 3, 4, 5, 6, 7, 8],
+            "description": "欄位編號（1 到 8），建議由 thingspeak_get_channel_feeds 獲取或確認"
+          },
+          {
+            "name": "api_key",
+            "type": "string",
+            "required": false,
+            "description": "Read API Key（私有頻道必填，公開頻道可留空）"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/channels/{{channel_id}}/fields/{{field_num}}/last.json",
+        "query": {
+          "api_key": "{{api_key}}"
+        },
+        "headers": {}
+      }
+    },
+    {
+      "id": "mqtt_publish_channel",
+      "protocol": "mqtt",
+      "name": "發佈更新到整個 Channel（MQTT）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "thingspeak_mqtt_publish_channel",
+        "tool_description": "[MQTT] 透過 MQTT 發佈至 channels/{channel_id}/publish 一次更新整個 Channel 的一個或多個欄位（payload 格式如 field1=25.5&field2=60）。",
+        "params": [
+          {
+            "name": "payload",
+            "type": "string",
+            "required": true,
+            "description": "欄位更新字串，例如 field1=25.5&field2=60"
+          }
+        ]
+      },
+      "mqtt": {
+        "action": "publish",
+        "qos": 0,
+        "retain": false,
+        "topic": "channels/{{channel_id}}/publish",
+        "timeout_ms": 5000,
+        "payload_template": "{{payload}}"
+      }
+    }
+  ]
+}
