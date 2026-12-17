@@ -147,8 +147,14 @@
           },
           {
             "name": "value",
-            "type": "any",
-            "description": "屬性值（依實際情況與物模型型別靈活判斷：如整數/浮點數、布林值 true/false 或字串，切勿一律轉成字串）"
+            "type": "string",
+            "description": "依 value_type 指定的型別提供值"
+          },
+          {
+            "name": "value_type",
+            "type": "string",
+            "required": true,
+            "enum": ["bool", "string", "int32", "int64", "float", "double", "enum", "bitmap", "struct"]
           }
         ]
       },
