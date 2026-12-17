@@ -61,7 +61,7 @@
       "required": false,
       "hint": {
         "text": "請從 v0 開始依次填入 Datastream Name 並用逗號隔開（第 1 個對應 v0，第 2 個對應 v1，以此類推；若某腳位未對應可留空，如 temp,,relay）。",
-        "image_url": "blynk_datastream_name.png",
+        "image_url": "blynk_datastream_name.jpeg",
         "image_alt": "v0 起始的 Datastream Name 逗號分隔輸入說明"
       }
     }
