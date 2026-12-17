@@ -1,1 +1,310 @@
-
+{
+  "id": "blynk_cloud",
+  "name": "Blynk Cloud",
+  "description": "Blynk Cloud 裝置接入範本（HTTP REST API + MQTT）",
+  "endpoints": {
+    "http": {
+      "base_url": "https://blynk.cloud",
+      "user_editable": true,
+      "hint": {
+        "text": "預設為 https://blynk.cloud；若帳號位於指定區域節點，可改為如 https://sgp1.blynk.cloud、https://ny3.blynk.cloud 或 https://fra1.blynk.cloud。",
+        "image_url": "",
+        "image_alt": "Blynk Cloud HTTP 端點"
+      }
+    },
+    "mqtt": {
+      "host": "blynk.cloud",
+      "port": 8883,
+      "use_tls": true,
+      "keepalive": 60,
+      "user_editable": true,
+      "hint": {
+        "text": "預設採用 Blynk Cloud MQTTS（TLS 8883）；若需純 MQTT 可改為埠號 1883 並關閉 TLS，或依區域節點調整 host。",
+        "image_url": "",
+        "image_alt": "Blynk Cloud MQTT 端點"
+      }
+    }
+  },
+  "auth_spec": {
+    "type": "blynk_auth_token",
+    "key_level": "device_auth_token",
+    "compute_by": "user_provided",
+    "http": {
+      "query_param": "token",
+      "token_template": "{{auth_token}}"
+    },
+    "mqtt": {
+      "client_id": "{{auth_token}}",
+      "username": "device",
+      "password_template": "{{auth_token}}"
+    }
+  },
+  "common_fields": [
+    {
+      "key": "auth_token",
+      "label": "Blynk Auth Token",
+      "type": "password",
+      "placeholder": "輸入裝置的 BLYNK_AUTH_TOKEN",
+      "required": true,
+      "secret": true,
+      "hint": {
+        "text": "在 Blynk Console -> Devices -> 選擇裝置 -> Device Info 中複製 BLYNK_AUTH_TOKEN。",
+        "image_url": "blynk_auth_token.png",
+        "image_alt": "Blynk Auth Token 位置提示"
+      }
+    }
+  ],
+  "ai_workflow_hint": "查詢裝置狀態使用 HTTP 工具 blynk_is_hardware_connected；讀取或批次更新腳位數值分別使用 blynk_batch_get_pins 與 blynk_batch_update_pins；上傳單一 DataStream 即時數據可優先走 MQTT 工具 blynk_mqtt_publish_ds；修改元件屬性使用 blynk_update_pin_property；觸發事件使用 blynk_log_event；查詢歷史數據使用 blynk_get_history_data。僅傳入必要參數以節省 token。",
+  "features": [
+    {
+      "id": "batch_get_pins",
+      "protocol": "http",
+      "name": "批次／多腳位讀取（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "blynk_batch_get_pins",
+        "tool_description": "[HTTP] 一次讀取多個虛擬腳位（如 v0、v1）的目前數值。查詢參數以鍵名直接傳入（如 pins 為 {\"v0\":\"\", \"v1\":\"\"} 或以陣列展開為 query）。",
+        "params": [
+          {
+            "name": "pins",
+            "type": "string",
+            "required": true,
+            "description": "欲查詢的虛擬腳位列表，以逗號分隔或依渲染器展開為 query 參數（例如 v0,v1）"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/external/api/get",
+        "query": {
+          "token": "{{auth_token}}",
+          "__expand_pins__": "{{pins}}"
+        },
+        "headers": {}
+      }
+    },
+    {
+      "id": "batch_update_pins",
+      "protocol": "http",
+      "name": "批次／多腳位寫入（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "blynk_batch_update_pins",
+        "tool_description": "[HTTP] 一次更新多個虛擬腳位的數值。將多組 pin=value 展開為 query 參數（例如 v0=25.5&v1=1）。",
+        "params": [
+          {
+            "name": "pin_values",
+            "type": "string",
+            "required": true,
+            "description": "JSON 物件字串或鍵值對，例如 {\"v0\":25.5,\"v1\":1}，由渲染器展開為 query 參數"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/external/api/batch/update",
+        "query": {
+          "token": "{{auth_token}}",
+          "__expand_kv__": "{{pin_values}}"
+        },
+        "headers": {}
+      }
+    },
+    {
+      "id": "update_pin_property",
+      "protocol": "http",
+      "name": "更新腳位／元件屬性（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "blynk_update_pin_property",
+        "tool_description": "[HTTP] 動態修改指定虛擬腳位或 Widget 的屬性（如 label、color、min、max、isDisabled、isHidden 等）。",
+        "params": [
+          {
+            "name": "pin",
+            "type": "string",
+            "required": true,
+            "description": "目標虛擬腳位，例如 v0"
+          },
+          {
+            "name": "property",
+            "type": "string",
+            "required": true,
+            "description": "欲更新的屬性名稱，例如 label、color、min、max"
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "欲設定的屬性值"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/external/api/update/property",
+        "query": {
+          "token": "{{auth_token}}",
+          "pin": "{{pin}}",
+          "{{property}}": "{{value}}"
+        },
+        "headers": {}
+      }
+    },
+    {
+      "id": "log_event",
+      "protocol": "http",
+      "name": "觸發／記錄事件（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "blynk_log_event",
+        "tool_description": "[HTTP] 觸發 Blynk 裝置事件（需先在 Template -> Events 建立對應的 Event Code），可附帶事件說明。",
+        "params": [
+          {
+            "name": "code",
+            "type": "string",
+            "required": true,
+            "description": "事件代碼（Event Code）"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "description": "事件描述文字（選填）"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/external/api/logEvent",
+        "query": {
+          "token": "{{auth_token}}",
+          "code": "{{code}}",
+          "description": "{{description}}"
+        },
+        "headers": {}
+      }
+    },
+    {
+      "id": "get_history_data",
+      "protocol": "http",
+      "name": "查詢歷史數據（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "blynk_get_history_data",
+        "tool_description": "[HTTP] 查詢指定虛擬腳位的歷史數據。可設定期間（period）、聚合粒度（granularityType）與來源類型（sourceType）。",
+        "params": [
+          {
+            "name": "pin",
+            "type": "string",
+            "required": true,
+            "description": "目標虛擬腳位，例如 v0"
+          },
+          {
+            "name": "period",
+            "type": "string",
+            "required": false,
+            "enum": ["HOUR", "DAY", "WEEK", "MONTH", "THREE_MONTHS", "SIX_MONTHS", "YEAR"],
+            "description": "查詢時間範圍（預設 DAY）"
+          },
+          {
+            "name": "granularityType",
+            "type": "string",
+            "required": false,
+            "enum": ["MINUTE", "HOURLY", "DAILY"],
+            "description": "聚合粒度（選填）"
+          },
+          {
+            "name": "sourceType",
+            "type": "string",
+            "required": false,
+            "enum": ["RAW", "AVG", "MIN", "MAX", "SUM"],
+            "description": "數值聚合方式（選填，預設 AVG）"
+          },
+          {
+            "name": "tzName",
+            "type": "string",
+            "required": false,
+            "description": "時區名稱，例如 Asia/Hong_Kong（選填）"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/external/api/data/get",
+        "query": {
+          "token": "{{auth_token}}",
+          "pin": "{{pin}}",
+          "period": "{{period}}",
+          "granularityType": "{{granularityType}}",
+          "sourceType": "{{sourceType}}",
+          "tzName": "{{tzName}}"
+        },
+        "headers": {}
+      }
+    },
+    {
+      "id": "is_hardware_connected",
+      "protocol": "http",
+      "name": "查詢裝置連線狀態（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "blynk_is_hardware_connected",
+        "tool_description": "[HTTP] 檢查該 Auth Token 對應的裝置目前是否處於線上連線狀態，回傳 true 或 false。",
+        "params": []
+      },
+      "http": {
+        "method": "GET",
+        "path": "/external/api/isHardwareConnected",
+        "query": {
+          "token": "{{auth_token}}"
+        },
+        "headers": {}
+      }
+    },
+    {
+      "id": "mqtt_publish_ds",
+      "protocol": "mqtt",
+      "name": "上傳數據（MQTT）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "blynk_mqtt_publish_ds",
+        "tool_description": "[MQTT] 透過 MQTT 上傳數據至指定的 Blynk DataStream（topic: ds/{datastream_name}）。value 依 value_type 指定型別輸出。",
+        "params": [
+          {
+            "name": "datastream",
+            "type": "string",
+            "required": true,
+            "description": "Blynk DataStream 名稱（需與後台建立的名稱一致）"
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "依 value_type 指定的型別提供數值"
+          },
+          {
+            "name": "value_type",
+            "type": "string",
+            "required": true,
+            "enum": ["int", "double", "string"]
+          }
+        ]
+      },
+      "mqtt": {
+        "action": "publish",
+        "qos": 0,
+        "retain": false,
+        "topic": "ds/{{datastream}}",
+        "timeout_ms": 5000,
+        "payload_template": "{{value}}"
+      }
+    }
+  ]
+}
