@@ -98,10 +98,9 @@
       },
       "http": {
         "method": "GET",
-        "path": "/thingmodel/query-device-property-detail",
+        "path": "/thingmodel/query-thing-model",
         "query": {
-          "product_id": "{{product_id}}",
-          "device_name": "{{device_name}}"
+          "product_id": "{{product_id}}"
         },
         "headers": {
           "Authorization": "{{auto_token_http}}"
