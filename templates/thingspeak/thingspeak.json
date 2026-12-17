@@ -1,7 +1,7 @@
 {
   "id": "thingspeak",
   "name": "ThingSpeak",
-  "description": "MathWorks ThingSpeak 裝置接入範本（HTTP REST API + MQTT）",
+  "description": "MathWorks ThingSpeak 裝置接入範本（HTTP REST API）",
   "endpoints": {
     "http": {
       "base_url": "https://api.thingspeak.com",
@@ -11,32 +11,15 @@
         "image_url": "",
         "image_alt": "ThingSpeak HTTP 預設端點"
       }
-    },
-    "mqtt": {
-      "host": "mqtt3.thingspeak.com",
-      "port": 8883,
-      "use_tls": true,
-      "keepalive": 60,
-      "user_editable": true,
-      "hint": {
-        "text": "預設採用 ThingSpeak MQTTS（mqtt3.thingspeak.com，TLS 8883）；若需純 MQTT 可改為埠號 1883 並關閉 TLS。",
-        "image_url": "",
-        "image_alt": "ThingSpeak MQTT 預設端點"
-      }
     }
   },
   "auth_spec": {
-    "type": "thingspeak_api_key_and_mqtt_creds",
-    "key_level": "channel_or_mqtt_device",
+    "type": "thingspeak_api_key",
+    "key_level": "channel",
     "compute_by": "user_provided",
     "http": {
       "api_key_param": "api_key",
       "write_api_key_field": "write_api_key"
-    },
-    "mqtt": {
-      "client_id": "{{mqtt_client_id}}",
-      "username": "{{mqtt_username}}",
-      "password_template": "{{mqtt_password}}"
     }
   },
   "common_fields": [
@@ -64,47 +47,100 @@
         "image_url": "thingspeak_api_key.png",
         "image_alt": "ThingSpeak API Key 位置提示"
       }
-    },
-    {
-      "key": "mqtt_client_id",
-      "label": "MQTT Client ID",
-      "type": "text",
-      "placeholder": "輸入 ThingSpeak MQTT Device Client ID",
-      "required": false,
-      "hint": {
-        "text": "於 ThingSpeak Devices -> MQTT 建立裝置後取得的 Client ID。",
-        "image_url": "",
-        "image_alt": "ThingSpeak MQTT Client ID 說明"
-      }
-    },
-    {
-      "key": "mqtt_username",
-      "label": "MQTT Username",
-      "type": "text",
-      "placeholder": "輸入 ThingSpeak MQTT Device Username",
-      "required": false,
-      "hint": {
-        "text": "於 ThingSpeak Devices -> MQTT 建立裝置後取得的 Username。",
-        "image_url": "",
-        "image_alt": "ThingSpeak MQTT Username 說明"
-      }
-    },
-    {
-      "key": "mqtt_password",
-      "label": "MQTT Password",
-      "type": "password",
-      "placeholder": "輸入 ThingSpeak MQTT Device Password",
-      "required": false,
-      "secret": true,
-      "hint": {
-        "text": "於 ThingSpeak Devices -> MQTT 建立裝置後取得的 Password。",
-        "image_url": "",
-        "image_alt": "ThingSpeak MQTT Password 說明"
-      }
     }
   ],
-  "ai_workflow_hint": "查詢特定欄位最新數值前，先呼叫 HTTP 工具 thingspeak_get_channel_feeds 讀取頻道歷史 Feed 以確認／獲取可用的 field_num（1~8）與欄位名稱，再呼叫 thingspeak_get_field_last；批次寫入多筆歷史／排程數據使用 thingspeak_bulk_update；即時更新整個 Channel 欄位走 MQTT 工具 thingspeak_mqtt_publish_channel（topic: channels/{channel_id}/publish）。僅傳入必要參數以節省 token。",
+  "ai_workflow_hint": "查詢特定欄位最新數值前，先呼叫 HTTP 工具 thingspeak_get_channel_feeds 讀取頻道歷史 Feed 以確認／獲取可用的 field_num（1~8）與欄位名稱，再呼叫 thingspeak_get_field_last；單筆／多欄位即時上傳使用 thingspeak_update_channel_fields（注意免費頻道寫入間隔限制）；批次寫入多筆歷史／排程數據使用 thingspeak_bulk_update。僅傳入必要參數以節省 token。",
   "features": [
+    {
+      "id": "update_channel_fields",
+      "protocol": "http",
+      "name": "上傳頻道數據（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "thingspeak_update_channel_fields",
+        "tool_description": "[HTTP] 透過 GET /update 上傳／更新 Channel 欄位數值（可填入 field1~field8 其中一或多個欄位，以及選填 status）。",
+        "params": [
+          {
+            "name": "api_key",
+            "type": "string",
+            "required": true,
+            "description": "頻道 Write API Key（若未單獨傳入，端側可 fallback 使用 common_fields.api_key）"
+          },
+          {
+            "name": "field1",
+            "type": "string",
+            "required": false,
+            "description": "Field 1 數值（選填）"
+          },
+          {
+            "name": "field2",
+            "type": "string",
+            "required": false,
+            "description": "Field 2 數值（選填）"
+          },
+          {
+            "name": "field3",
+            "type": "string",
+            "required": false,
+            "description": "Field 3 數值（選填）"
+          },
+          {
+            "name": "field4",
+            "type": "string",
+            "required": false,
+            "description": "Field 4 數值（選填）"
+          },
+          {
+            "name": "field5",
+            "type": "string",
+            "required": false,
+            "description": "Field 5 數值（選填）"
+          },
+          {
+            "name": "field6",
+            "type": "string",
+            "required": false,
+            "description": "Field 6 數值（選填）"
+          },
+          {
+            "name": "field7",
+            "type": "string",
+            "required": false,
+            "description": "Field 7 數值（選填）"
+          },
+          {
+            "name": "field8",
+            "type": "string",
+            "required": false,
+            "description": "Field 8 數值（選填）"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": false,
+            "description": "狀態文字訊息（選填）"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/update",
+        "query": {
+          "api_key": "{{api_key}}",
+          "field1": "{{field1}}",
+          "field2": "{{field2}}",
+          "field3": "{{field3}}",
+          "field4": "{{field4}}",
+          "field5": "{{field5}}",
+          "field6": "{{field6}}",
+          "field7": "{{field7}}",
+          "field8": "{{field8}}",
+          "status": "{{status}}"
+        },
+        "headers": {}
+      }
+    },
     {
       "id": "bulk_update",
       "protocol": "http",
@@ -215,33 +251,6 @@
           "api_key": "{{api_key}}"
         },
         "headers": {}
-      }
-    },
-    {
-      "id": "mqtt_publish_channel",
-      "protocol": "mqtt",
-      "name": "發佈更新到整個 Channel（MQTT）",
-      "default_enabled": true,
-      "fields": [],
-      "ai_tool": {
-        "tool_name": "thingspeak_mqtt_publish_channel",
-        "tool_description": "[MQTT] 透過 MQTT 發佈至 channels/{channel_id}/publish 一次更新整個 Channel 的一個或多個欄位（payload 格式如 field1=25.5&field2=60）。",
-        "params": [
-          {
-            "name": "payload",
-            "type": "string",
-            "required": true,
-            "description": "欄位更新字串，例如 field1=25.5&field2=60"
-          }
-        ]
-      },
-      "mqtt": {
-        "action": "publish",
-        "qos": 0,
-        "retain": false,
-        "topic": "channels/{{channel_id}}/publish",
-        "timeout_ms": 5000,
-        "payload_template": "{{payload}}"
       }
     }
   ]
