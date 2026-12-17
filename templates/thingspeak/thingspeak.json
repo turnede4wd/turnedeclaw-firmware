@@ -14,12 +14,12 @@
     }
   },
   "auth_spec": {
-    "type": "thingspeak_api_key",
+    "type": "thingspeak_api_keys",
     "key_level": "channel",
     "compute_by": "user_provided",
     "http": {
-      "api_key_param": "api_key",
-      "write_api_key_field": "write_api_key"
+      "write_api_key_field": "write_api_key",
+      "read_api_key_field": "read_api_key"
     }
   },
   "common_fields": [
@@ -36,20 +36,33 @@
       }
     },
     {
-      "key": "api_key",
-      "label": "API Key（Write / Read API Key，私有頻道必填）",
+      "key": "write_api_key",
+      "label": "Write API Key（寫入必填）",
       "type": "password",
-      "placeholder": "公開頻道可留空；私有頻道請填入對應 API Key",
+      "placeholder": "輸入頻道的 Write API Key",
       "required": false,
       "secret": true,
       "hint": {
-        "text": "在頻道分頁 API Keys 中查看 Write API Key（寫入/批次寫入）或 Read API Key（讀取私有頻道 Feed）。",
-        "image_url": "thingspeak_api_key.png",
-        "image_alt": "ThingSpeak API Key 位置提示"
+        "text": "在頻道分頁 API Keys 中查看 Write API Key；無論頻道是否公開，上傳或批次寫入數據皆須填寫。",
+        "image_url": "thingspeak_write_api_key.png",
+        "image_alt": "ThingSpeak Write API Key 位置提示"
+      }
+    },
+    {
+      "key": "read_api_key",
+      "label": "Read API Key（私有頻道讀取必填）",
+      "type": "password",
+      "placeholder": "公開頻道可留空；私有頻道請填入 Read API Key",
+      "required": false,
+      "secret": true,
+      "hint": {
+        "text": "在頻道分頁 API Keys 中查看 Read API Key；若頻道為公開檢視（Public View），讀取數據時可留空。",
+        "image_url": "thingspeak_read_api_key.png",
+        "image_alt": "ThingSpeak Read API Key 位置提示"
       }
     }
   ],
-  "ai_workflow_hint": "查詢特定欄位最新數值前，先呼叫 HTTP 工具 thingspeak_get_channel_feeds 讀取頻道歷史 Feed 以確認／獲取可用的 field_num（1~8）與欄位名稱，再呼叫 thingspeak_get_field_last；單筆／多欄位即時上傳使用 thingspeak_update_channel_fields（注意免費頻道寫入間隔限制）；批次寫入多筆歷史／排程數據使用 thingspeak_bulk_update。僅傳入必要參數以節省 token。",
+  "ai_workflow_hint": "查詢特定欄位最新數值前，先呼叫 HTTP 工具 thingspeak_get_channel_feeds 讀取頻道歷史 Feed 以確認／獲取可用的 field_num（1~8）與欄位名稱，再呼叫 thingspeak_get_field_last；單筆／多欄位即時上傳使用 thingspeak_update_channel_fields（注意免費頻道寫入間隔限制）；批次寫入多筆歷史／排程數據使用 thingspeak_bulk_update。讀取接口自動帶入 read_api_key，寫入接口自動帶入 write_api_key，僅傳入必要參數以節省 token。",
   "features": [
     {
       "id": "update_channel_fields",
@@ -59,14 +72,8 @@
       "fields": [],
       "ai_tool": {
         "tool_name": "thingspeak_update_channel_fields",
-        "tool_description": "[HTTP] 透過 GET /update 上傳／更新 Channel 欄位數值（可填入 field1~field8 其中一或多個欄位，以及選填 status）。",
+        "tool_description": "[HTTP] 透過 GET /update 上傳／更新 Channel 欄位數值（可填入 field1~field8 其中一或多個欄位，以及選填 status）。驗證自動使用 common_fields.write_api_key。",
         "params": [
-          {
-            "name": "api_key",
-            "type": "string",
-            "required": true,
-            "description": "頻道 Write API Key（若未單獨傳入，端側可 fallback 使用 common_fields.api_key）"
-          },
           {
             "name": "field1",
             "type": "string",
@@ -127,7 +134,7 @@
         "method": "GET",
         "path": "/update",
         "query": {
-          "api_key": "{{api_key}}",
+          "api_key": "{{write_api_key}}",
           "field1": "{{field1}}",
           "field2": "{{field2}}",
           "field3": "{{field3}}",
@@ -149,14 +156,8 @@
       "fields": [],
       "ai_tool": {
         "tool_name": "thingspeak_bulk_update",
-        "tool_description": "[HTTP] 透過 POST /channels/{channel_id}/bulk_update.json 一次寫入多筆頻道資料（updates 陣列可含 created_at 或 delta_t 與 field1~field8）。",
+        "tool_description": "[HTTP] 透過 POST /channels/{channel_id}/bulk_update.json 一次寫入多筆頻道資料（updates 陣列可含 created_at 或 delta_t 與 field1~field8）。驗證自動使用 common_fields.write_api_key。",
         "params": [
-          {
-            "name": "write_api_key",
-            "type": "string",
-            "required": true,
-            "description": "頻道 Write API Key（若未單獨傳入，端側可 fallback 使用 common_fields.api_key）"
-          },
           {
             "name": "updates",
             "type": "string",
@@ -186,14 +187,8 @@
       "fields": [],
       "ai_tool": {
         "tool_name": "thingspeak_get_channel_feeds",
-        "tool_description": "[HTTP] 讀取頻道歷史 Feed 與 channel 欄位定義（含 field1~field8 對應資訊），可先呼叫此工具獲取／確認 field_num（1~8）後再查單一欄位最新值。",
+        "tool_description": "[HTTP] 讀取頻道歷史 Feed 與 channel 欄位定義（含 field1~field8 對應資訊），可先呼叫此工具獲取／確認 field_num（1~8）後再查單一欄位最新值。私有頻道驗證自動使用 common_fields.read_api_key。",
         "params": [
-          {
-            "name": "api_key",
-            "type": "string",
-            "required": false,
-            "description": "Read API Key（私有頻道必填，公開頻道可留空）"
-          },
           {
             "name": "results",
             "type": "integer",
@@ -212,7 +207,7 @@
         "method": "GET",
         "path": "/channels/{{channel_id}}/feeds.json",
         "query": {
-          "api_key": "{{api_key}}",
+          "api_key": "{{read_api_key}}",
           "results": "{{results}}",
           "days": "{{days}}"
         },
@@ -227,7 +222,7 @@
       "fields": [],
       "ai_tool": {
         "tool_name": "thingspeak_get_field_last",
-        "tool_description": "[HTTP] 讀取指定欄位（field_num: 1~8）的最新一筆數值。建議先透過 thingspeak_get_channel_feeds 獲取／確認對應的 field_num。",
+        "tool_description": "[HTTP] 讀取指定欄位（field_num: 1~8）的最新一筆數值。建議先透過 thingspeak_get_channel_feeds 獲取／確認對應的 field_num。私有頻道驗證自動使用 common_fields.read_api_key。",
         "params": [
           {
             "name": "field_num",
@@ -235,12 +230,6 @@
             "required": true,
             "enum": [1, 2, 3, 4, 5, 6, 7, 8],
             "description": "欄位編號（1 到 8），建議由 thingspeak_get_channel_feeds 獲取或確認"
-          },
-          {
-            "name": "api_key",
-            "type": "string",
-            "required": false,
-            "description": "Read API Key（私有頻道必填，公開頻道可留空）"
           }
         ]
       },
@@ -248,7 +237,7 @@
         "method": "GET",
         "path": "/channels/{{channel_id}}/fields/{{field_num}}/last.json",
         "query": {
-          "api_key": "{{api_key}}"
+          "api_key": "{{read_api_key}}"
         },
         "headers": {}
       }
