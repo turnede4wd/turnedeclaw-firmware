@@ -7,7 +7,7 @@
       "base_url": "https://blynk.cloud",
       "user_editable": true,
       "hint": {
-        "text": "預設為 https://blynk.cloud；若帳號位於指定區域節點，可改為如 https://sgp1.blynk.cloud、https://ny3.blynk.cloud 或 https://fra1.blynk.cloud。",
+        "text": "預設為 https://blynk.cloud",
         "image_url": "",
         "image_alt": "Blynk Cloud HTTP 端點"
       }
@@ -49,106 +49,29 @@
       "secret": true,
       "hint": {
         "text": "在 Blynk Console -> Devices -> 選擇裝置 -> Device Info 中複製 BLYNK_AUTH_TOKEN。",
-        "image_url": "blynk_auth_token.png",
+        "image_url": "blynk_token.png",
         "image_alt": "Blynk Auth Token 位置提示"
       }
     }
   ],
-  "ai_workflow_hint": "查詢裝置狀態使用 HTTP 工具 blynk_is_hardware_connected；讀取或批次更新腳位數值分別使用 blynk_batch_get_pins 與 blynk_batch_update_pins；上傳單一 DataStream 即時數據可優先走 MQTT 工具 blynk_mqtt_publish_ds；修改元件屬性使用 blynk_update_pin_property；觸發事件使用 blynk_log_event；查詢歷史數據使用 blynk_get_history_data。僅傳入必要參數以節省 token。",
+  "ai_workflow_hint": "查詢裝置在線狀態使用 HTTP 工具 blynk_is_hardware_connected；讀取當前腳位數值使用 blynk_get_all_pins（取得全部 DataStream 後由端側自行篩選）；上報/更新數據一律走 MQTT 工具 blynk_mqtt_publish_ds 逐筆發佈至 ds/{datastream}；觸發事件使用 blynk_log_event；查詢歷史數據使用 blynk_get_history_data。僅傳入必要參數以節省 token。",
   "features": [
     {
-      "id": "batch_get_pins",
+      "id": "get_all_pins",
       "protocol": "http",
-      "name": "批次／多腳位讀取（HTTP）",
+      "name": "讀取全部腳位數據（HTTP）",
       "default_enabled": true,
       "fields": [],
       "ai_tool": {
-        "tool_name": "blynk_batch_get_pins",
-        "tool_description": "[HTTP] 一次讀取多個虛擬腳位（如 v0、v1）的目前數值。查詢參數以鍵名直接傳入（如 pins 為 {\"v0\":\"\", \"v1\":\"\"} 或以陣列展開為 query）。",
-        "params": [
-          {
-            "name": "pins",
-            "type": "string",
-            "required": true,
-            "description": "欲查詢的虛擬腳位列表，以逗號分隔或依渲染器展開為 query 參數（例如 v0,v1）"
-          }
-        ]
+        "tool_name": "blynk_get_all_pins",
+        "tool_description": "[HTTP] 直接呼叫 /external/api/getAll 取得裝置所有虛擬腳位／DataStream 的目前數值，回傳後由端側自行篩選所需欄位。",
+        "params": []
       },
       "http": {
         "method": "GET",
-        "path": "/external/api/get",
+        "path": "/external/api/getAll",
         "query": {
-          "token": "{{auth_token}}",
-          "__expand_pins__": "{{pins}}"
-        },
-        "headers": {}
-      }
-    },
-    {
-      "id": "batch_update_pins",
-      "protocol": "http",
-      "name": "批次／多腳位寫入（HTTP）",
-      "default_enabled": true,
-      "fields": [],
-      "ai_tool": {
-        "tool_name": "blynk_batch_update_pins",
-        "tool_description": "[HTTP] 一次更新多個虛擬腳位的數值。將多組 pin=value 展開為 query 參數（例如 v0=25.5&v1=1）。",
-        "params": [
-          {
-            "name": "pin_values",
-            "type": "string",
-            "required": true,
-            "description": "JSON 物件字串或鍵值對，例如 {\"v0\":25.5,\"v1\":1}，由渲染器展開為 query 參數"
-          }
-        ]
-      },
-      "http": {
-        "method": "GET",
-        "path": "/external/api/batch/update",
-        "query": {
-          "token": "{{auth_token}}",
-          "__expand_kv__": "{{pin_values}}"
-        },
-        "headers": {}
-      }
-    },
-    {
-      "id": "update_pin_property",
-      "protocol": "http",
-      "name": "更新腳位／元件屬性（HTTP）",
-      "default_enabled": true,
-      "fields": [],
-      "ai_tool": {
-        "tool_name": "blynk_update_pin_property",
-        "tool_description": "[HTTP] 動態修改指定虛擬腳位或 Widget 的屬性（如 label、color、min、max、isDisabled、isHidden 等）。",
-        "params": [
-          {
-            "name": "pin",
-            "type": "string",
-            "required": true,
-            "description": "目標虛擬腳位，例如 v0"
-          },
-          {
-            "name": "property",
-            "type": "string",
-            "required": true,
-            "description": "欲更新的屬性名稱，例如 label、color、min、max"
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "required": true,
-            "description": "欲設定的屬性值"
-          }
-        ]
-      },
-      "http": {
-        "method": "GET",
-        "path": "/external/api/update/property",
-        "query": {
-          "token": "{{auth_token}}",
-          "pin": "{{pin}}",
-          "{{property}}": "{{value}}"
+          "token": "{{auth_token}}"
         },
         "headers": {}
       }
@@ -270,12 +193,12 @@
     {
       "id": "mqtt_publish_ds",
       "protocol": "mqtt",
-      "name": "上傳數據（MQTT）",
+      "name": "上傳數據（MQTT 逐筆上報）",
       "default_enabled": true,
       "fields": [],
       "ai_tool": {
         "tool_name": "blynk_mqtt_publish_ds",
-        "tool_description": "[MQTT] 透過 MQTT 上傳數據至指定的 Blynk DataStream（topic: ds/{datastream_name}）。value 依 value_type 指定型別輸出。",
+        "tool_description": "[MQTT] 透過 MQTT 逐筆上傳數據至指定的 Blynk DataStream（topic: ds/{datastream}）。若有多個數據需更新，請依序多次呼叫此工具。",
         "params": [
           {
             "name": "datastream",
