@@ -1,5 +1,5 @@
 {
-  "id": "blynk_cloud",
+  "id": "blynk",
   "name": "Blynk Cloud",
   "description": "Blynk Cloud 裝置接入範本（HTTP REST API + MQTT）",
   "endpoints": {
