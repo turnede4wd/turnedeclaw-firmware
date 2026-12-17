@@ -49,7 +49,7 @@
       "secret": true,
       "hint": {
         "text": "在 Blynk Console -> Devices -> 選擇裝置 -> Device Info 中複製 BLYNK_AUTH_TOKEN。",
-        "image_url": "blynk_auth_token.png",
+        "image_url": "blynk_token.png",
         "image_alt": "Blynk Auth Token 位置提示"
       }
     },
@@ -61,7 +61,7 @@
       "required": false,
       "hint": {
         "text": "請從 v0 開始依次填入 Datastream Name 並用逗號隔開（第 1 個對應 v0，第 2 個對應 v1，以此類推；若某腳位未對應可留空，如 temp,,relay）。",
-        "image_url": "",
+        "image_url": "blynk_datastream_name.png",
         "image_alt": "v0 起始的 Datastream Name 逗號分隔輸入說明"
       }
     }
