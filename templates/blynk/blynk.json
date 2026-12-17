@@ -7,7 +7,7 @@
       "base_url": "https://blynk.cloud",
       "user_editable": true,
       "hint": {
-        "text": "預設為 https://blynk.cloud",
+        "text": "預設為 https://blynk.cloud；若帳號位於指定區域節點，可改為如 https://sgp1.blynk.cloud、https://ny3.blynk.cloud 或 https://fra1.blynk.cloud。",
         "image_url": "",
         "image_alt": "Blynk Cloud HTTP 端點"
       }
@@ -49,12 +49,24 @@
       "secret": true,
       "hint": {
         "text": "在 Blynk Console -> Devices -> 選擇裝置 -> Device Info 中複製 BLYNK_AUTH_TOKEN。",
-        "image_url": "blynk_token.png",
+        "image_url": "blynk_auth_token.png",
         "image_alt": "Blynk Auth Token 位置提示"
+      }
+    },
+    {
+      "key": "datastream_names",
+      "label": "Datastream 名稱清單（從 v0 開始）",
+      "type": "text",
+      "placeholder": "例如：temperature,humidity,relay_1（依序對應 v0,v1,v2...）",
+      "required": false,
+      "hint": {
+        "text": "請從 v0 開始依次填入 Datastream Name 並用逗號隔開（第 1 個對應 v0，第 2 個對應 v1，以此類推；若某腳位未對應可留空，如 temp,,relay）。",
+        "image_url": "",
+        "image_alt": "v0 起始的 Datastream Name 逗號分隔輸入說明"
       }
     }
   ],
-  "ai_workflow_hint": "查詢裝置在線狀態使用 HTTP 工具 blynk_is_hardware_connected；讀取當前腳位數值使用 blynk_get_all_pins（取得全部 DataStream 後由端側自行篩選）；上報/更新數據一律走 MQTT 工具 blynk_mqtt_publish_ds 逐筆發佈至 ds/{datastream}；觸發事件使用 blynk_log_event；查詢歷史數據使用 blynk_get_history_data。僅傳入必要參數以節省 token。",
+  "ai_workflow_hint": "查詢裝置在線狀態使用 HTTP 工具 blynk_is_hardware_connected；讀取當前腳位數值使用 blynk_get_all_pins（取得全部 DataStream 後由端側自行篩選），可依 common_fields.datastream_names 從 v0 開始的順序對照 pin 與 Datastream Name；上報/更新數據一律走 MQTT 工具 blynk_mqtt_publish_ds 逐筆發佈至 ds/{datastream}；觸發事件使用 blynk_log_event；查詢歷史數據使用 blynk_get_history_data。僅傳入必要參數以節省 token。",
   "features": [
     {
       "id": "get_all_pins",
@@ -204,7 +216,7 @@
             "name": "datastream",
             "type": "string",
             "required": true,
-            "description": "Blynk DataStream 名稱（需與後台建立的名稱一致）"
+            "description": "Blynk DataStream 名稱（需與後台建立的名稱一致，可參考 common_fields.datastream_names 依 v0,v1... 順序對應）"
           },
           {
             "name": "value",
