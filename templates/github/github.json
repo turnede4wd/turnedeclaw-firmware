@@ -1,1 +1,393 @@
-
+{
+  "id": "github",
+  "name": "GitHub",
+  "description": "GitHub REST API 接入範本",
+  "endpoints": {
+    "http": {
+      "base_url": "https://api.github.com",
+      "user_editable": false,
+      "hint": {
+        "text": "預設採用 GitHub REST API 主機 https://api.github.com。",
+        "image_url": "",
+        "image_alt": "GitHub HTTP 預設端點"
+      }
+    }
+  },
+  "auth_spec": {
+    "type": "github_bearer_token",
+    "key_level": "personal_access_token",
+    "compute_by": "user_provided",
+    "http": {
+      "header_name": "Authorization",
+      "header_template": "Bearer {{github_token}}",
+      "optional_for_public_read": true
+    }
+  },
+  "common_fields": [
+    {
+      "key": "owner",
+      "label": "擁有者 (Owner)",
+      "type": "text",
+      "placeholder": "輸入 GitHub 使用者名稱或組織名稱",
+      "required": true,
+      "hint": {
+        "text": "儲存庫網址 https://github.com/{owner}/{repo} 中的 {owner}。",
+        "image_url": "",
+        "image_alt": "GitHub Owner 說明"
+      }
+    },
+    {
+      "key": "repo",
+      "label": "儲存庫名稱 (Repository)",
+      "type": "text",
+      "placeholder": "輸入儲存庫名稱",
+      "required": true,
+      "hint": {
+        "text": "儲存庫網址 https://github.com/{owner}/{repo} 中的 {repo}。",
+        "image_url": "",
+        "image_alt": "GitHub Repo 說明"
+      }
+    },
+    {
+      "key": "github_token",
+      "label": "GitHub Token（寫入或私有庫必填）",
+      "type": "password",
+      "placeholder": "公開唯讀可留空；寫入或私有庫請填入 PAT",
+      "required": false,
+      "secret": true,
+      "hint": {
+        "text": "於 GitHub Settings -> Developer settings -> Personal access tokens 建立 Token；僅讀取公開儲存庫可留空。",
+        "image_url": "",
+        "image_alt": "GitHub Token 說明"
+      }
+    }
+  ],
+  "ai_workflow_hint": "查詢儲存庫預設分支或基本資訊用 github_get_repo_info；讀取檔案或目錄用 github_get_contents；更新既有檔案若未知 sha，先呼叫 github_get_contents 取得 sha 再呼叫 github_put_file_content；查詢 Issue 編號先呼叫 github_list_issues 再呼叫 github_create_issue_comment；查最新版本用 github_get_latest_release；觸發工作流用 github_dispatch_workflow。僅傳入必要參數以節省 token。",
+  "features": [
+    {
+      "id": "get_repo_info",
+      "protocol": "http",
+      "name": "取得儲存庫資訊（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_get_repo_info",
+        "tool_description": "[HTTP] 取得儲存庫基本資訊（含 default_branch、description、stargazers_count 等）。",
+        "params": []
+      },
+      "http": {
+        "method": "GET",
+        "path": "/repos/{{owner}}/{{repo}}",
+        "query": {},
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        }
+      }
+    },
+    {
+      "id": "get_contents",
+      "protocol": "http",
+      "name": "讀取檔案／目錄內容（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_get_contents",
+        "tool_description": "[HTTP] 讀取指定檔案或目錄內容（更新檔案前也可先用此工具取得目標檔案的 sha）。",
+        "params": [
+          {
+            "name": "path",
+            "type": "string",
+            "required": true,
+            "description": "檔案或目錄相對路徑，例如 README.md 或 src/config.json"
+          },
+          {
+            "name": "ref",
+            "type": "string",
+            "required": false,
+            "description": "分支、Tag 或 Commit SHA（選填，預設使用儲存庫預設分支）"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/repos/{{owner}}/{{repo}}/contents/{{path}}",
+        "query": {
+          "ref": "{{ref}}"
+        },
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        }
+      }
+    },
+    {
+      "id": "put_file_content",
+      "protocol": "http",
+      "name": "建立或更新檔案（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_put_file_content",
+        "tool_description": "[HTTP] 建立新檔案或更新既有檔案（更新既有檔案需提供該檔案目前的 sha，可先透過 github_get_contents 查詢）。",
+        "params": [
+          {
+            "name": "path",
+            "type": "string",
+            "required": true,
+            "description": "目標檔案路徑，例如 data/log.txt"
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": true,
+            "description": "Commit 提交訊息"
+          },
+          {
+            "name": "content",
+            "type": "string",
+            "required": true,
+            "description": "Base64 編碼後的檔案內容"
+          },
+          {
+            "name": "sha",
+            "type": "string",
+            "required": false,
+            "description": "更新既有檔案時必填的 Blob SHA（建立新檔案時留空）"
+          },
+          {
+            "name": "branch",
+            "type": "string",
+            "required": false,
+            "description": "目標分支名稱（選填，預設使用儲存庫預設分支）"
+          }
+        ]
+      },
+      "http": {
+        "method": "PUT",
+        "path": "/repos/{{owner}}/{{repo}}/contents/{{path}}",
+        "query": {},
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        },
+        "body_template": {
+          "message": "{{message}}",
+          "content": "{{content}}",
+          "sha": "{{sha}}",
+          "branch": "{{branch}}"
+        }
+      }
+    },
+    {
+      "id": "list_issues",
+      "protocol": "http",
+      "name": "列出 Issues（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_list_issues",
+        "tool_description": "[HTTP] 查詢儲存庫的 Issue 清單，可用於取得目標 issue_number 與狀態。",
+        "params": [
+          {
+            "name": "state",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "open",
+              "closed",
+              "all"
+            ],
+            "description": "Issue 狀態篩選（預設 open）"
+          },
+          {
+            "name": "labels",
+            "type": "string",
+            "required": false,
+            "description": "標籤篩選，多個以逗號分隔（選填）"
+          },
+          {
+            "name": "per_page",
+            "type": "integer",
+            "required": false,
+            "description": "每頁筆數上限（選填，預設 30，建議設小以節省 token）"
+          },
+          {
+            "name": "page",
+            "type": "integer",
+            "required": false,
+            "description": "頁碼（選填，預設 1）"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/repos/{{owner}}/{{repo}}/issues",
+        "query": {
+          "state": "{{state}}",
+          "labels": "{{labels}}",
+          "per_page": "{{per_page}}",
+          "page": "{{page}}"
+        },
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        }
+      }
+    },
+    {
+      "id": "create_issue",
+      "protocol": "http",
+      "name": "建立 Issue（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_create_issue",
+        "tool_description": "[HTTP] 在儲存庫中建立新的 Issue。",
+        "params": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Issue 標題"
+          },
+          {
+            "name": "body",
+            "type": "string",
+            "required": false,
+            "description": "Issue 詳細內容（選填）"
+          },
+          {
+            "name": "labels",
+            "type": "string",
+            "required": false,
+            "description": "標籤 JSON 陣列字串，例如 [\"bug\",\"iot\"]（選填）"
+          },
+          {
+            "name": "assignees",
+            "type": "string",
+            "required": false,
+            "description": "指派處理者 GitHub 帳號 JSON 陣列字串（選填）"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/repos/{{owner}}/{{repo}}/issues",
+        "query": {},
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        },
+        "body_template": {
+          "title": "{{title}}",
+          "body": "{{body}}",
+          "labels": "{{labels}}",
+          "assignees": "{{assignees}}"
+        }
+      }
+    },
+    {
+      "id": "create_issue_comment",
+      "protocol": "http",
+      "name": "新增 Issue 留言（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_create_issue_comment",
+        "tool_description": "[HTTP] 在指定 issue_number 的 Issue 下新增留言。",
+        "params": [
+          {
+            "name": "issue_number",
+            "type": "integer",
+            "required": true,
+            "description": "目標 Issue 編號（可先透過 github_list_issues 查詢）"
+          },
+          {
+            "name": "body",
+            "type": "string",
+            "required": true,
+            "description": "留言內容"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/repos/{{owner}}/{{repo}}/issues/{{issue_number}}/comments",
+        "query": {},
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        },
+        "body_template": {
+          "body": "{{body}}"
+        }
+      }
+    },
+    {
+      "id": "get_latest_release",
+      "protocol": "http",
+      "name": "取得最新版本／Release（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_get_latest_release",
+        "tool_description": "[HTTP] 取得儲存庫最新正式版 Release 資訊（含 tag_name、name、assets 下載連結與發布說明）。",
+        "params": []
+      },
+      "http": {
+        "method": "GET",
+        "path": "/repos/{{owner}}/{{repo}}/releases/latest",
+        "query": {},
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        }
+      }
+    },
+    {
+      "id": "dispatch_workflow",
+      "protocol": "http",
+      "name": "觸發 Workflow（HTTP）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_dispatch_workflow",
+        "tool_description": "[HTTP] 手動觸發指定 GitHub Actions 工作流（需工作流已設定 workflow_dispatch；ref 可先透過 github_get_repo_info 確認 default_branch）。",
+        "params": [
+          {
+            "name": "workflow_id",
+            "type": "string",
+            "required": true,
+            "description": "Workflow 檔案名稱或數值 ID，例如 main.yml 或 build.yaml"
+          },
+          {
+            "name": "ref",
+            "type": "string",
+            "required": true,
+            "description": "要執行的分支或 Tag 名稱，例如 main（可先用 github_get_repo_info 查預設分支）"
+          },
+          {
+            "name": "inputs",
+            "type": "string",
+            "required": false,
+            "description": "Workflow 輸入參數 JSON 字串，例如 {\"env\":\"prod\"}（選填）"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/repos/{{owner}}/{{repo}}/actions/workflows/{{workflow_id}}/dispatches",
+        "query": {},
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        },
+        "body_template": {
+          "ref": "{{ref}}",
+          "inputs": "{{inputs}}"
+        }
+      }
+    }
+  ]
+}
