@@ -1,8 +1,8 @@
 Chinese version: [README.md](https://github.com/turnede4wd/turnedeclaw-firmware/blob/main/README.md)
 
-# ESP-Claw Connectors
+# IdeaClaw Connectors
 
-This project ships connectors inside the ESP-Claw firmware, so you can operate external cloud platforms and code repositories with natural-language instructions. Platform credentials stay in device NVS and never appear in chat; operations use each platform's native MQTT/HTTPS protocol, and a Lua script sends raw HTTP only when no connector exists.
+This project ships connectors inside the IdeaClaw firmware, so you can operate external cloud platforms and code repositories with natural-language instructions. Platform credentials stay in device NVS and never appear in chat; operations use each platform's native MQTT/HTTPS protocol, and a Lua script sends raw HTTP only when no connector exists.
 
 ## Supported connectors
 
