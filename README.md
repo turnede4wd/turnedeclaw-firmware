@@ -1,8 +1,8 @@
 English version: [README_EN.md](https://github.com/turnede4wd/turnedeclaw-firmware/blob/main/README_EN.md)
 
-# ESP-Claw 連接器功能介紹
+# IdeaClaw 連接器功能介紹
 
-本專案在 ESP-Claw 韌體內建連接器（Connector），可用自然語言指令直接操作外部雲端平台與程式碼倉庫。平台憑證存於裝置 NVS，不會出現在對話中；操作走平台原生 MQTT／HTTPS 協定，只有找不到對應連接器時才由 Lua 腳本送 HTTP 請求。
+本專案在 IdeaClaw 韌體內建連接器（Connector），可用自然語言指令直接操作外部雲端平台與程式碼倉庫。平台憑證存於裝置 NVS，不會出現在對話中；操作走平台原生 MQTT／HTTPS 協定，只有找不到對應連接器時才由 Lua 腳本送 HTTP 請求。
 
 ## 支援的連接器
 
