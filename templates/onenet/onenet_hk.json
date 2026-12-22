@@ -312,11 +312,13 @@
           {
             "name": "limit",
             "type": "integer",
+            "required": false,
             "description": "每頁數量，預設 10"
           },
           {
             "name": "offset",
             "type": "integer",
+            "required": false,
             "description": "偏移量，預設 0"
           }
         ]
@@ -358,7 +360,7 @@
           "Authorization": "{{auto_token_http}}",
           "Content-Type": "application/json"
         },
-        "body": {
+        "body_template": {
           "fid": "{{fid}}"
         }
       }
