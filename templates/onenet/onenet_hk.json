@@ -225,5 +225,179 @@
         }
       }
     }
+    {
+      "id": "upload_device_file",
+      "protocol": "http",
+      "name": "設備文件上傳",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "onenet_hk_upload_device_file",
+        "tool_description": "[HTTP] 上傳設備文件至 OneNET 香港節點（multipart/form-data，≤20MB，支援 jpg/jpeg/png/bmp/gif/webp/tiff/txt）。需由用戶提供 product_id、device_name 與 file。",
+        "params": [
+          {
+            "name": "product_id",
+            "type": "string",
+            "required": true,
+            "description": "產品 ID（由用戶輸入）"
+          },
+          {
+            "name": "device_name",
+            "type": "string",
+            "required": true,
+            "description": "設備名稱（由用戶輸入）"
+          },
+          {
+            "name": "file",
+            "type": "string",
+            "required": true,
+            "description": "要上傳的文件流或本地檔案路徑"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/device/file-upload",
+        "content_type": "multipart/form-data",
+        "multipart": {
+          "product_id": "{{product_id}}",
+          "device_name": "{{device_name}}",
+          "file": "{{file}}"
+        },
+        "headers": {
+          "Authorization": "{{auto_token_http}}"
+        }
+      }
+    },
+    {
+      "id": "download_device_file",
+      "protocol": "http",
+      "name": "設備文件下載",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "onenet_hk_download_device_file",
+        "tool_description": "[HTTP] 依文件 ID (fid) 下載設備文件流。",
+        "params": [
+          {
+            "name": "fid",
+            "type": "string",
+            "required": true,
+            "description": "文件 ID"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/device/file-download",
+        "response_type": "binary_stream",
+        "query": {
+          "fid": "{{fid}}"
+        },
+        "headers": {
+          "Authorization": "{{auto_token_http}}"
+        }
+      }
+    },
+    {
+      "id": "list_account_files",
+      "protocol": "http",
+      "name": "賬號文件列表",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "onenet_hk_list_account_files",
+        "tool_description": "[HTTP] 查詢賬號下文件列表（支援 limit / offset 分頁）。",
+        "params": [
+          {
+            "name": "limit",
+            "type": "integer",
+            "description": "每頁數量，預設 10"
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "description": "偏移量，預設 0"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/device/file-list",
+        "query": {
+          "limit": "{{limit}}",
+          "offset": "{{offset}}"
+        },
+        "headers": {
+          "Authorization": "{{auto_token_http}}"
+        }
+      }
+    },
+    {
+      "id": "delete_device_files",
+      "protocol": "http",
+      "name": "設備文件刪除",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "onenet_hk_delete_device_files",
+        "tool_description": "[HTTP] 依文件 ID (fid) 刪除指定設備文件。",
+        "params": [
+          {
+            "name": "fid",
+            "type": "string",
+            "required": true,
+            "description": "文件 ID"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/device/file-delete",
+        "headers": {
+          "Authorization": "{{auto_token_http}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "fid": "{{fid}}"
+        }
+      }
+    },
+    {
+      "id": "query_device_file_count",
+      "protocol": "http",
+      "name": "設備文件數量查詢",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "onenet_hk_query_device_file_count",
+        "tool_description": "[HTTP] 查詢設備對應的文件數量（回傳 upper_limit 與 files_total）。需由用戶輸入 product_id 與 device_name。",
+        "params": [
+          {
+            "name": "product_id",
+            "type": "string",
+            "required": true,
+            "description": "產品 ID（由用戶輸入）"
+          },
+          {
+            "name": "device_name",
+            "type": "string",
+            "required": true,
+            "description": "設備名稱（由用戶輸入）"
+          }
+        ]
+      },
+      "http": {
+        "method": "GET",
+        "path": "/device/file-device-count",
+        "query": {
+          "product_id": "{{product_id}}",
+          "device_name": "{{device_name}}"
+        },
+        "headers": {
+          "Authorization": "{{auto_token_http}}"
+        }
+      }
+    }
   ]
 }
