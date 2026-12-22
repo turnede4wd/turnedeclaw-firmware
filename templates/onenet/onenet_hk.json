@@ -236,18 +236,6 @@
         "tool_description": "[HTTP] 上傳設備文件至 OneNET 香港節點（multipart/form-data，≤20MB，支援 jpg/jpeg/png/bmp/gif/webp/tiff/txt）。需由用戶提供 product_id、device_name 與 file。",
         "params": [
           {
-            "name": "product_id",
-            "type": "string",
-            "required": true,
-            "description": "產品 ID（由用戶輸入）"
-          },
-          {
-            "name": "device_name",
-            "type": "string",
-            "required": true,
-            "description": "設備名稱（由用戶輸入）"
-          },
-          {
             "name": "file",
             "type": "string",
             "required": true,
