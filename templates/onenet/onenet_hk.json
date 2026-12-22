@@ -233,7 +233,7 @@
       "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_upload_device_file",
-        "tool_description": "[HTTP] 上傳設備文件至 OneNET 香港節點（multipart/form-data，≤20MB，支援 jpg/jpeg/png/bmp/gif/webp/tiff/txt）。需由用戶提供 product_id、device_name 與 file。",
+        "tool_description": "[HTTP] 上傳設備文件至 OneNET 香港節點（multipart/form-data，≤20MB，支援 jpg/jpeg/png/bmp/gif/webp/tiff/txt）。使用 Connector 已保存的 product_id 與 device_name，只需提供本地 file 路徑。",
         "params": [
           {
             "name": "file",
