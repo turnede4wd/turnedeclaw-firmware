@@ -224,7 +224,7 @@
           "Authorization": "{{auto_token_http}}"
         }
       }
-    }
+    },
     {
       "id": "upload_device_file",
       "protocol": "http",
