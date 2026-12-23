@@ -33,7 +33,7 @@
     "method": "sha256",
     "ttl_seconds": 3600,
     "http": {
-      "res_template": "products/{{product_id}}",
+      "res_template": "userid/{{user_id}}",
       "header_name": "Authorization",
       "header_template": "{{auto_token_http}}"
     },
@@ -80,6 +80,31 @@
         "text": "",
         "image_url": "onenet_accesskey.png",
         "image_alt": "產品級 AccessKey 位置提示"
+      }
+    },
+    {
+      "key": "user_id",
+      "label": "用戶 ID (User ID)",
+      "type": "text",
+      "placeholder": "輸入用戶 ID",
+      "required": true,
+      "hint": {
+        "text": "",
+        "image_url": "onenet_userid.png",
+        "image_alt": "用戶 ID 位置提示"
+      }
+    },
+    {
+      "key": "user_access_key",
+      "label": "用戶 AccessKey",
+      "type": "password",
+      "placeholder": "輸入用戶 AccessKey",
+      "required": true,
+      "secret": true,
+      "hint": {
+        "text": "",
+        "image_url": "onenet_user_accesskey.png",
+        "image_alt": "用戶 AccessKey 位置提示"
       }
     }
   ],
