@@ -27,20 +27,23 @@
   },
   "auth_spec": {
     "type": "onenet_token_auto",
-    "key_level": "product_access_key",
-    "compute_by": "esp32_or_ai",
+    "key_level": "user_access_key",
     "version": "2018-10-31",
     "method": "sha256",
     "ttl_seconds": 3600,
     "http": {
+      "method": "sha1",
       "res_template": "userid/{{user_id}}",
+      "access_key_field": "user_access_key",
+      "ttl_seconds": 3600,
       "header_name": "Authorization",
       "header_template": "{{auto_token_http}}"
     },
     "mqtt": {
+      "method": "sha256",
+      "res_template": "products/{{product_id}}",
       "client_id": "{{device_name}}",
       "username": "{{product_id}}",
-      "res_template": "products/{{product_id}}",
       "password_template": "{{auto_token_mqtt}}"
     }
   },
