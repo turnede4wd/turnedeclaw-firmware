@@ -52,10 +52,8 @@
       "key": "product_id",
       "label": "產品 ID (Product ID)",
       "type": "text",
-      "placeholder": "輸入產品 ID",
       "required": true,
       "hint": {
-        "text": "",
         "image_url": "onenet_productid.png"
       }
     },
@@ -63,10 +61,8 @@
       "key": "device_name",
       "label": "設備名稱 (Device Name)",
       "type": "text",
-      "placeholder": "輸入設備名稱",
       "required": true,
       "hint": {
-        "text": "",
         "image_url": "onenet_devicename.png"
       }
     },
@@ -74,11 +70,9 @@
       "key": "product_access_key",
       "label": "產品級 AccessKey",
       "type": "password",
-      "placeholder": "輸入產品級 AccessKey",
       "required": true,
       "secret": true,
       "hint": {
-        "text": "",
         "image_url": "onenet_accesskey.png"
       }
     },
@@ -86,10 +80,8 @@
       "key": "user_id",
       "label": "用戶 ID (User ID)",
       "type": "text",
-      "placeholder": "輸入用戶 ID",
       "required": true,
       "hint": {
-        "text": "",
         "image_url": "onenet_userid.png"
       }
     },
@@ -97,11 +89,9 @@
       "key": "user_access_key",
       "label": "用戶 AccessKey",
       "type": "password",
-      "placeholder": "輸入用戶 AccessKey",
       "required": true,
       "secret": true,
       "hint": {
-        "text": "",
         "image_url": "onenet_user_accesskey.png"
       }
     }
