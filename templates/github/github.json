@@ -37,7 +37,7 @@
       "label": "儲存庫名稱 (Repository)",
       "type": "text",
       "placeholder": "輸入儲存庫名稱",
-      "required": true,
+      "required": false,
       "hint": {
         "text": "儲存庫網址 https://github.com/{owner}/{repo} 中的 {repo}。"
       }
