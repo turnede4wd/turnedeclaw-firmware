@@ -62,7 +62,7 @@
       }
     }
   ],
-  "ai_workflow_hint": "查詢儲存庫預設分支或基本資訊用 github_get_repo_info；讀取檔案或目錄用 github_get_contents；更新既有檔案若未知 sha，先呼叫 github_get_contents 取得 sha 再呼叫 github_put_file_content；查詢 Issue 編號先呼叫 github_list_issues 再呼叫 github_create_issue_comment；查最新版本用 github_get_latest_release；觸發工作流用 github_dispatch_workflow。僅傳入必要參數以節省 token。",
+  "ai_workflow_hint": "查詢儲存庫資訊用 github_get_repo_info；讀取檔案或目錄用 github_get_contents。涉及大檔或局部修改時，嚴禁整檔下載或整檔 Base64 覆蓋，固定走 Workflow 流程：(1) 先用 github_get_repo_info 確認 default_branch；(2) 用 github_get_contents 檢查 .github/workflows/patch-file.yml 是否存在，若無才用 github_put_file_content 部署（需 Token 具 Contents 與 Workflows 寫入權限）；(3) 每次只送 1 條最小替換（短錨點、避免跨多行 \\n 轉義），呼叫 github_patch_file_via_workflow 觸發 patch-file.yml；(4) 執行後只查一次最新 commit SHA 或 run 狀態，若因匹配失敗中斷，先清理殘留請求檔且最多重試 2 次即停止回報。一般 Issue 用 github_list_issues / github_create_issue_comment；查版本用 github_get_latest_release；其他工作流用 github_dispatch_workflow。",
   "features": [
     {
       "id": "get_repo_info",
@@ -386,6 +386,67 @@
         "body_template": {
           "ref": "{{ref}}",
           "inputs": "{{inputs}}"
+        }
+      }
+    },
+    {
+      "id": "patch_file_via_workflow",
+      "protocol": "http",
+      "name": "局部修改檔案（Workflow 固定流程）",
+      "default_enabled": true,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_patch_file_via_workflow",
+        "tool_description": "[HTTP] 透過 .github/workflows/patch-file.yml 觸發雲端局部替換，避免 ESP32 載入整份大檔。建議每次只傳 1 條最小替換，失敗時由 Workflow 自動清理請求檔。",
+        "params": [
+          {
+            "name": "ref",
+            "type": "string",
+            "required": true,
+            "description": "目標分支名稱（先用 github_get_repo_info 確認 default_branch）"
+          },
+          {
+            "name": "file_path",
+            "type": "string",
+            "required": true,
+            "description": "要局部修改的檔案路徑，例如 index.html"
+          },
+          {
+            "name": "find_text",
+            "type": "string",
+            "required": true,
+            "description": "需唯一匹配的原文短錨點"
+          },
+          {
+            "name": "replace_text",
+            "type": "string",
+            "required": true,
+            "description": "替換後的新內容"
+          },
+          {
+            "name": "commit_message",
+            "type": "string",
+            "required": false,
+            "description": "Commit 訊息（選填）"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/repos/{{owner}}/{{repo}}/actions/workflows/patch-file.yml/dispatches",
+        "query": {},
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        },
+        "body_template": {
+          "ref": "{{ref}}",
+          "inputs": {
+            "file_path": "{{file_path}}",
+            "find_text": "{{find_text}}",
+            "replace_text": "{{replace_text}}",
+            "commit_message": "{{commit_message}}"
+          }
         }
       }
     }
