@@ -272,7 +272,7 @@
       "fields": [],
       "ai_tool": {
         "tool_name": "onenet_hk_download_device_file",
-        "tool_description": "[HTTP] 依文件 ID (fid) 下載設備文件流。",
+        "tool_description": "[HTTP] 依文件 ID (fid) 下載設備文件流。使用者要求將檔案保存到裝置時，呼叫本工具並傳入 save_path。請使用工具 schema 提示的可寫入儲存根目錄，例如 /fatfs/download.jpg；成功後回報檔案路徑與大小。",
         "params": [
           {
             "name": "fid",
@@ -355,41 +355,6 @@
         },
         "body_template": {
           "fid": "{{fid}}"
-        }
-      }
-    },
-    {
-      "id": "query_device_file_count",
-      "protocol": "http",
-      "name": "設備文件數量查詢",
-      "fields": [],
-      "ai_tool": {
-        "tool_name": "onenet_hk_query_device_file_count",
-        "tool_description": "[HTTP] 查詢設備對應的文件數量（回傳 upper_limit 與 files_total）。需由用戶輸入 product_id 與 device_name。",
-        "params": [
-          {
-            "name": "product_id",
-            "type": "string",
-            "required": true,
-            "description": "產品 ID（由用戶輸入）"
-          },
-          {
-            "name": "device_name",
-            "type": "string",
-            "required": true,
-            "description": "設備名稱（由用戶輸入）"
-          }
-        ]
-      },
-      "http": {
-        "method": "GET",
-        "path": "/device/file-device-count",
-        "query": {
-          "product_id": "{{product_id}}",
-          "device_name": "{{device_name}}"
-        },
-        "headers": {
-          "Authorization": "{{auto_token_http}}"
         }
       }
     }
