@@ -7,7 +7,7 @@
       "base_url": "https://api.github.com",
       "user_editable": false,
       "hint": {
-        "text": "預設採用 GitHub REST API 主機 https://api.github.com。",
+        "text": "預設採用 GitHub REST API 主機 https://api.github.com。"
       }
     }
   },
@@ -29,7 +29,7 @@
       "placeholder": "輸入 GitHub 使用者名稱或組織名稱",
       "required": true,
       "hint": {
-        "text": "儲存庫網址 https://github.com/{owner}/{repo} 中的 {owner}。",
+        "text": "儲存庫網址 https://github.com/{owner}/{repo} 中的 {owner}。"
       }
     },
     {
@@ -39,7 +39,7 @@
       "placeholder": "輸入儲存庫名稱",
       "required": true,
       "hint": {
-        "text": "儲存庫網址 https://github.com/{owner}/{repo} 中的 {repo}。",
+        "text": "儲存庫網址 https://github.com/{owner}/{repo} 中的 {repo}。"
       }
     },
     {
@@ -50,7 +50,7 @@
       "required": false,
       "secret": true,
       "hint": {
-        "text": "於 GitHub Settings -> Developer settings -> Personal access tokens 建立 Token；僅讀取公開儲存庫可留空。",
+        "text": "於 GitHub Settings -> Developer settings -> Personal access tokens 建立 Token；僅讀取公開儲存庫可留空。"
       }
     }
   ],
