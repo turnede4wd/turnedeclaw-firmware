@@ -493,6 +493,46 @@
           "auto_init": "{{auto_init}}"
         }
       }
+    },
+    {
+      "id": "enable_pages_site",
+      "protocol": "http",
+      "name": "啟用 GitHub Pages（HTTP）",
+      "default_enabled": false,
+      "fields": [],
+      "ai_tool": {
+        "tool_name": "github_enable_pages_site",
+        "tool_description": "[HTTP] 為目標儲存庫啟用 GitHub Pages 並指定來源分支與目錄。",
+        "params": [
+          {
+            "name": "branch",
+            "type": "string",
+            "required": true,
+            "description": "來源分支，例如 main"
+          },
+          {
+            "name": "path",
+            "type": "string",
+            "required": false,
+            "description": "來源路徑，/ 或 /docs，預設 /"
+          }
+        ]
+      },
+      "http": {
+        "method": "POST",
+        "path": "/repos/{{owner}}/{{repo}}/pages",
+        "query": {},
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {{github_token}}"
+        },
+        "body_template": {
+          "source": {
+            "branch": "{{branch}}",
+            "path": "{{path}}"
+          }
+        }
+      }
     }
   ]
 }
